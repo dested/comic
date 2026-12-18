@@ -48,7 +48,6 @@
   "scripts": {
     "init": "bun scripts/init.ts",
     "sync": "bun scripts/sync.ts",
-    "upgrade:expo": "bun scripts/upgrade-expo.ts",
     "add:mobile": "bun scripts/add-surface.ts mobile",
     "add:desktop": "bun scripts/add-surface.ts desktop",
     "add:ai": "bun recipes/add.ts ai",
@@ -58,7 +57,6 @@
     "build": "bun run --cwd apps/web build",
     "start": "bun run --cwd apps/web start",
     "start:local": "bun run --cwd apps/web start:local",
-    "release": "bun run --cwd apps/desktop release",
     "typecheck": "tsc --noEmit && bun run --filter '*' typecheck",
     "test": "bun run test:rules && bun run test:api",
     "test:rules": "bun scripts/test.ts rules",
