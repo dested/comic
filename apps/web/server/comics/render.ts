@@ -1,7 +1,7 @@
 // Server-side drawing: the font loaded once, SVG for any spec, PNG through resvg, and a small cache so a popular
 // comic is drawn once.
 
-import { comicSchema, encodePng, lettering, renderComic, rowBoxes, type Comic, type Lettering, type Rendered } from '@app/comic'
+import { comicSchema, downscale, encodePng, lettering, renderComic, rowBoxes, type Comic, type Lettering, type Rendered } from '@app/comic'
 import { Resvg } from '@resvg/resvg-js'
 import { existsSync, readFileSync } from 'node:fs'
 import * as path from 'node:path'
@@ -64,14 +64,16 @@ export function cardPng(spec: Comic, only?: number): Buffer {
   const H = 630
   const r = renderComic(spec, comicFont(), { rows: previewRows(spec, 420, only) })
   const k = Math.min(W / r.width, H / r.height)
-  const img = new Resvg(r.svg, { fitTo: { mode: 'width', value: Math.max(1, Math.floor(r.width * k)) }, background: '#ffffff' }).render()
+  // Draw at a whole-number scale (a fractional one crashes resvg on the arm64 box), then shrink to fit.
+  const zoom = Math.max(1, Math.ceil(k))
+  const img = new Resvg(r.svg, { fitTo: { mode: 'width', value: Math.round(r.width * zoom) }, background: '#ffffff' }).render()
+  const w2 = Math.min(W, Math.max(1, Math.floor(r.width * k)))
+  const h2 = Math.min(H, Math.max(1, Math.floor(r.height * k)))
+  const small = downscale(img.pixels, img.width, img.height, w2, h2)
   const out = new Uint8Array(W * H * 4).fill(255)
-  const ox = Math.floor((W - img.width) / 2)
-  const oy = Math.floor((H - img.height) / 2)
-  for (let y = 0; y < Math.min(img.height, H); y++) {
-    const from = y * img.width * 4
-    out.set(img.pixels.subarray(from, from + Math.min(img.width, W) * 4), ((y + oy) * W + ox) * 4)
-  }
+  const ox = Math.floor((W - w2) / 2)
+  const oy = Math.floor((H - h2) / 2)
+  for (let y = 0; y < h2; y++) out.set(small.subarray(y * w2 * 4, (y + 1) * w2 * 4), ((y + oy) * W + ox) * 4)
   return encodePng(W, H, out)
 }
 

@@ -71,3 +71,38 @@ export function encodePng(width: number, height: number, rgba: Uint8Array, crop:
   ihdr[9] = gray ? 0 : 2;
   return Buffer.concat([SIGNATURE, chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
+
+/**
+ * Shrinks an RGBA image by area averaging. Renders at a fractional scale crash resvg 2.6 on Drydock's arm64 musl box
+ * (whole-number scales don't), so a card is drawn at 1x or 2x and brought down to size here.
+ */
+export function downscale(src: Uint8Array, w: number, h: number, w2: number, h2: number): Uint8Array {
+  const out = new Uint8Array(w2 * h2 * 4);
+  const sx = w / w2;
+  const sy = h / h2;
+  for (let y = 0; y < h2; y++) {
+    const y0 = y * sy;
+    const y1 = y0 + sy;
+    for (let x = 0; x < w2; x++) {
+      const x0 = x * sx;
+      const x1 = x0 + sx;
+      const sum = [0, 0, 0, 0];
+      let area = 0;
+      for (let yy = Math.floor(y0); yy < Math.min(h, Math.ceil(y1)); yy++) {
+        const wy = Math.min(y1, yy + 1) - Math.max(y0, yy);
+        if (wy <= 0) continue;
+        for (let xx = Math.floor(x0); xx < Math.min(w, Math.ceil(x1)); xx++) {
+          const wx = Math.min(x1, xx + 1) - Math.max(x0, xx);
+          if (wx <= 0) continue;
+          const k = wx * wy;
+          const i = (yy * w + xx) * 4;
+          for (let c = 0; c < 4; c++) sum[c] = (sum[c] ?? 0) + (src[i + c] ?? 0) * k;
+          area += k;
+        }
+      }
+      const o = (y * w2 + x) * 4;
+      for (let c = 0; c < 4; c++) out[o + c] = area > 0 ? Math.round((sum[c] ?? 0) / area) : 255;
+    }
+  }
+  return out;
+}

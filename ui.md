@@ -65,6 +65,10 @@ Reuse these; restyle them to the surface rule, don't hand-roll. They take `class
 | `Card` family               | `src/components/ui/card.tsx`          | Card / Header / Title / Description / Content / Footer                                                           |
 | `Input`, `Label`            | `src/components/ui/{input,label}.tsx` | Base UI Input; pair `Label htmlFor` with `Input id`                                                              |
 | `KickoffRibbon`             | `src/components/kickoff-ribbon.tsx`   | dev only, while `look` is null; renders nothing after the kickoff                                                |
+| `ComicCard`                 | `src/components/comics/comic-card.tsx` | gallery card: 740×440 thumb (`thumbUrl`, bump its `?v=` when thumbs change), lettered title, prompt, vote      |
+| `VoteButton`                | `src/components/comics/vote-button.tsx` | ▲ + count, 2px border; pressed = ink fill (`aria-pressed`); optimistic, reverts with the server's message     |
+| `FundMeter`                 | `src/components/comics/fund-meter.tsx` | ink bar (`role="meter"`) + lettered "$x of $y left" / paused / spent, and the drawn count                       |
+| Segmented control           | `make-form.tsx` (model), `gallery.tsx` (sort) | one 2px box, options lettered, the chosen one ink-filled; links for sorts (`aria-current`), radios for choices |
 | `cn()`                      | `src/lib/utils.ts`                    | re-exports shadcn's `cn` package (clsx + tailwind-merge in one)                                                  |
 | Icons                       | `lucide-react`                        | (`lucide-react-native` on mobile)                                                                                |
 
