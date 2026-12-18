@@ -10,6 +10,8 @@ import { healthz } from './server/health'
 import { formatError, log, requestLogger, startupBanner } from './server/logger'
 import { mountComicImages } from './server/comics/images'
 import { resumeQueue } from './server/comics/jobs'
+import { pageMeta, withMeta } from './server/comics/meta'
+import { loadHouseComics } from './server/comics/seeds'
 import { appRouter } from './server/router'
 import { createContext } from './server/trpc'
 
@@ -25,6 +27,9 @@ async function createServer() {
   // so dev needs one port and two clones of this template can run side by side.
   const httpServer = http.createServer(app)
   app.disable('x-powered-by')
+  // One proxy in front (Drydock's Caddy), which rewrites X-Forwarded-For: req.ip is the real client and can't be
+  // forged. Not `true`, which would trust a client-sent header.
+  app.set('trust proxy', 1)
 
   // One tidy log line per request (status + timing), asset noise filtered out.
   app.use(requestLogger(isProd))
@@ -32,9 +37,9 @@ async function createServer() {
   // Pings the DB and reports the deployed commit (server/health.ts).
   app.get('/healthz', healthz())
 
-  // /ceiling.svg|png and /c/<id>.svg|png: comics drawn on the server.
+  // /c/<id>.svg|png, thumbs, cards, /demo/*.svg: comics drawn on the server (server/comics/images.ts).
   mountComicImages(app)
-  void resumeQueue()
+  void loadHouseComics().then(resumeQueue)
 
   app.use(
     '/api/trpc',
@@ -112,8 +117,7 @@ async function createServer() {
       const stateScript = `<script>window.__SSR_STATE__ = ${ssrState}</script>`
       // Link previews need an absolute image URL; the host is whatever this request came in on.
       const origin = `${req.get('x-forwarded-proto') ?? req.protocol}://${req.get('host') ?? 'localhost'}`
-      const html = template
-        .replace('content="/ceiling-card.png"', `content="${origin}/ceiling-card.png"`)
+      const html = withMeta(template, origin, await pageMeta(req.path))
         .replace('<!--app-state-->', stateScript)
         .replace('<!--app-html-->', appHtml)
 

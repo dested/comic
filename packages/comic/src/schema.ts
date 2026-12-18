@@ -186,6 +186,26 @@ export const shapeSchema = z.object({
   seed: z.string().optional(),
 });
 
+export const strokeSchema = z.object({
+  points: z.array(z.tuple([z.number(), z.number()])).min(2).max(80).describe('[x, y] as fractions of the sketch box (0..1)'),
+  closed: z.boolean().optional().describe('Join the last point back to the first'),
+  curve: z.boolean().optional().describe('Smooth curve through the points (default true); false for sharp corners'),
+  fill: z.enum(['none', 'ink', 'paper', 'gray']).optional().describe('Fill a closed stroke: ink (solid), paper (hides what is behind), gray'),
+  width: z.number().min(0.5).max(6).optional().describe('Line width, default 1.8'),
+});
+
+export const sketchSchema = z
+  .object({
+    type: z.literal('sketch'),
+    id: z.string().optional().describe('So speech can come from it (a dragon, a robot)'),
+    x: frac.describe('Left edge of the sketch box, panel fraction'),
+    y: frac.describe('Top edge of the sketch box, panel fraction'),
+    w: frac.describe('Box width, panel fraction'),
+    h: frac.describe('Box height, panel fraction'),
+    strokes: z.array(strokeSchema).min(1).max(40),
+  })
+  .describe('Draw anything the props do not have, as a few hand-drawn strokes inside a box. Points are 0..1 of the box, so the drawing moves and scales with it.');
+
 export const seriesSchema = z.object({
   label: z.string().optional(),
   points: z.array(z.tuple([z.number(), z.number()])).min(2).describe('[x, y] in data units'),
@@ -241,6 +261,7 @@ export const elementSchema = z.discriminatedUnion('type', [
   shapeSchema,
   chartSchema,
   crowdSchema,
+  sketchSchema,
 ]);
 
 export const BACKGROUNDS = ['white', 'black', 'gray', 'glow', 'night', 'dusk', 'paper'] as const;
@@ -282,3 +303,4 @@ export type LineEl = z.output<typeof lineSchema>;
 export type ShapeEl = z.output<typeof shapeSchema>;
 export type ChartEl = z.output<typeof chartSchema>;
 export type CrowdEl = z.output<typeof crowdSchema>;
+export type SketchEl = z.output<typeof sketchSchema>;

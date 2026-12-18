@@ -10,23 +10,94 @@ datasource db {
 }
 
 
-/// A comic someone asked the generator for. `spec` is the comic JSON the engine draws (packages/comic/src/schema.ts).
+/// A comic: one someone asked the generator for, or a house comic (Ceiling, the seeds). `spec` is the comic JSON
+/// the engine draws (packages/comic/src/schema.ts).
 model Comic {
-  id        String   @id
-  prompt    String
-  model     String
-  /// queued | drawing | done | failed
-  status    String   @default("queued")
-  title     String?
-  spec      Json?
+  id           String   @id
+  prompt       String
+  model        String
+  /// checking | drawing | done | failed | rejected
+  status       String   @default("checking")
+  title        String?
+  spec         Json?
   /// Layout warnings left after the last fix round.
-  warnings  Json?
-  error     String?
-  rounds    Int      @default(0)
-  ms        Int?
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  warnings     Json?
+  error        String?
+  rounds       Int      @default(0)
+  ms           Int?
+  /// user | house
+  source       String   @default("user")
+  /// In the gallery: done, passed both checks, not hidden.
+  visible      Boolean  @default(false)
+  featured     Boolean  @default(false)
+  /// Why an admin or the reports hid it.
+  hiddenReason String?  @map("hidden_reason")
+  votes        Int      @default(0)
+  reports      Int      @default(0)
+  costUsd      Float    @default(0) @map("cost_usd")
+  /// Salted hash of the creator's address (abuse limits, never shown).
+  ipHash       String?  @map("ip_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  voteRows   Vote[]
+  reportRows Report[]
+  spends     Spend[]
 
   @@index([createdAt])
+  @@index([visible, votes])
+  @@index([ipHash, createdAt])
   @@map("comic")
+}
+
+/// One upvote. A visitor (cookie) and an address (hashed) each vote once per comic.
+model Vote {
+  comicId   String   @map("comic_id")
+  voter     String
+  ipHash    String   @map("ip_hash")
+  createdAt DateTime @default(now()) @map("created_at")
+  comic     Comic    @relation(fields: [comicId], references: [id], onDelete: Cascade)
+
+  @@id([comicId, voter])
+  @@unique([comicId, ipHash])
+  @@map("vote")
+}
+
+model Report {
+  comicId   String   @map("comic_id")
+  reporter  String
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+  comic     Comic    @relation(fields: [comicId], references: [id], onDelete: Cascade)
+
+  @@id([comicId, reporter])
+  @@map("report")
+}
+
+/// Every model call the generator makes, priced: the fund is the sum of these.
+model Spend {
+  id           Int      @id @default(autoincrement())
+  comicId      String?  @map("comic_id")
+  /// check | write | fix | review
+  step         String
+  model        String
+  inputTokens  Int      @default(0) @map("input_tokens")
+  outputTokens Int      @default(0) @map("output_tokens")
+  cacheRead    Int      @default(0) @map("cache_read")
+  cacheWrite   Int      @default(0) @map("cache_write")
+  usd          Float
+  createdAt    DateTime @default(now()) @map("created_at")
+  comic        Comic?   @relation(fields: [comicId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@map("spend")
+}
+
+/// Switches an admin changes without a deploy: open (the generator takes new comics), budgetUsd.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("setting")
 }

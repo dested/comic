@@ -865,6 +865,9 @@ function banner(p: P): Anchor {
   const y = p.y;
   const x0 = p.x - w / 2;
   const sag = 8;
+  // It hangs down from y: lettering keeps off it.
+  const flag = p.el.text ? Math.min(16, (w / Math.max(1, p.el.text.length)) * 0.9) * 1.2 : 0;
+  p.ctx.props.push({ x0, y0: y - 3, x1: x0 + w, y1: y + sag + flag + 3, kind: 'banner' });
   p.ctx.ink.stroke(p.pen.curve([pt(x0, y), pt(p.x, y + sag), pt(x0 + w, y)], 0.2), { width: 1.4, color: p.c });
   if (p.el.text) {
     const chars = p.el.text.split('');

@@ -1,0 +1,320 @@
+{
+ "slug": "tabs-spaces",
+ "prompt": "Two AIs argue tabs versus spaces all night while the humans go home",
+ "model": "opus",
+ "rounds": 0,
+ "warnings": [],
+ "usd": 0.063,
+ "spec": {
+  "title": "Code Review",
+  "alt": "The token bill came to $14,000, which is less than the industry spent having this argument from 1985 to 2009, but they did it in one night.",
+  "rows": [
+   {
+    "h": 200,
+    "panels": [
+     {
+      "caption": "5:58 PM",
+      "elements": [
+       {
+        "type": "figure",
+        "id": "sal",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "type",
+        "look": {
+         "hair": "short"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "figure",
+        "id": "meg",
+        "x": 0.82,
+        "facing": "left",
+        "pose": "stand",
+        "look": {
+         "hair": "ponytail"
+        }
+       },
+       {
+        "type": "say",
+        "who": "sal",
+        "text": "Agent A writes it, Agent B reviews it."
+       },
+       {
+        "type": "say",
+        "who": "meg",
+        "text": "And if they disagree?"
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "sal",
+        "x": 0.4,
+        "facing": "right",
+        "pose": "walk",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "meg",
+        "x": 0.65,
+        "facing": "right",
+        "pose": "walk",
+        "look": {
+         "hair": "ponytail"
+        }
+       },
+       {
+        "type": "prop",
+        "kind": "door",
+        "x": 0.88
+       },
+       {
+        "type": "say",
+        "who": "sal",
+        "text": "Over a whitespace nit? They'll sort it out."
+       }
+      ]
+     },
+     {
+      "bg": "gray",
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "desk",
+        "id": "a",
+        "x": 0.25,
+        "facing": "right",
+        "variant": "monitor"
+       },
+       {
+        "type": "prop",
+        "kind": "desk",
+        "id": "b",
+        "x": 0.75,
+        "facing": "left",
+        "variant": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "b",
+        "text": "Nit: line 12 uses tabs.",
+        "style": "electronic"
+       },
+       {
+        "type": "say",
+        "who": "a",
+        "text": "Yes.",
+        "style": "electronic"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 200,
+    "panels": [
+     {
+      "bg": "night",
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "clock",
+        "x": 0.5,
+        "y": 0.3,
+        "value": 21
+       },
+       {
+        "type": "prop",
+        "kind": "desk",
+        "id": "a",
+        "x": 0.22,
+        "facing": "right",
+        "variant": "monitor"
+       },
+       {
+        "type": "prop",
+        "kind": "desk",
+        "id": "b",
+        "x": 0.78,
+        "facing": "left",
+        "variant": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "b",
+        "text": "PEP 8 says spaces.",
+        "style": "electronic"
+       },
+       {
+        "type": "say",
+        "who": "a",
+        "text": "This is a Makefile.",
+        "style": "electronic"
+       }
+      ]
+     },
+     {
+      "bg": "night",
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "clock",
+        "x": 0.5,
+        "y": 0.3,
+        "value": 1
+       },
+       {
+        "type": "prop",
+        "kind": "desk",
+        "id": "a",
+        "x": 0.22,
+        "facing": "right",
+        "variant": "monitor"
+       },
+       {
+        "type": "prop",
+        "kind": "desk",
+        "id": "b",
+        "x": 0.78,
+        "facing": "left",
+        "variant": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "a",
+        "text": "Tabs are an accessibility feature. [41 sources]",
+        "style": "electronic"
+       },
+       {
+        "type": "say",
+        "who": "b",
+        "text": "[42 sources]",
+        "style": "electronic"
+       }
+      ]
+     },
+     {
+      "bg": "night",
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "clock",
+        "x": 0.5,
+        "y": 0.3,
+        "value": 4
+       },
+       {
+        "type": "prop",
+        "kind": "desk",
+        "id": "a",
+        "x": 0.22,
+        "facing": "right",
+        "variant": "monitor"
+       },
+       {
+        "type": "prop",
+        "kind": "desk",
+        "id": "b",
+        "x": 0.78,
+        "facing": "left",
+        "variant": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "b",
+        "text": "I have opened an RFC.",
+        "style": "electronic"
+       },
+       {
+        "type": "say",
+        "who": "a",
+        "text": "I have opened a counter-RFC.",
+        "style": "electronic"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 280,
+    "panels": [
+     {
+      "caption": "9:04 AM",
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "screen",
+        "x": 0.5,
+        "y": 0.42,
+        "w": 0.5,
+        "h": 0.2,
+        "text": "PR #212 · 4,318 comments · 0 lines changed"
+       },
+       {
+        "type": "prop",
+        "kind": "desk",
+        "id": "a",
+        "x": 0.14,
+        "facing": "right",
+        "variant": "monitor"
+       },
+       {
+        "type": "prop",
+        "kind": "desk",
+        "id": "b",
+        "x": 0.86,
+        "facing": "left",
+        "variant": "monitor"
+       },
+       {
+        "type": "figure",
+        "id": "sal",
+        "x": 0.42,
+        "facing": "right",
+        "pose": "hold",
+        "look": {
+         "hair": "short"
+        },
+        "hold": "mug"
+       },
+       {
+        "type": "figure",
+        "id": "meg",
+        "x": 0.58,
+        "facing": "left",
+        "pose": "stand",
+        "look": {
+         "hair": "ponytail"
+        }
+       },
+       {
+        "type": "say",
+        "who": "sal",
+        "text": "So. Tabs or spaces?"
+       },
+       {
+        "type": "say",
+        "who": "a",
+        "text": "We reached a consensus.",
+        "style": "electronic"
+       },
+       {
+        "type": "say",
+        "who": "b",
+        "text": "We rewrote it in Go. *gofmt* decides now.",
+        "style": "electronic"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

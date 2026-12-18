@@ -1,0 +1,174 @@
+{
+ "slug": "explain-job",
+ "prompt": "Explaining my job to my parents: I tell the computer what to do, and it tells me I’m absolutely right",
+ "model": "opus",
+ "rounds": 1,
+ "warnings": [],
+ "usd": 0.066,
+ "spec": {
+  "title": "Job Description",
+  "alt": "Dad said, \"You're absolutely right, dear,\" and then went and did something else.",
+  "rows": [
+   {
+    "h": 230,
+    "panels": [
+     {
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "couch",
+        "x": 0.68
+       },
+       {
+        "type": "figure",
+        "id": "mom",
+        "x": 0.58,
+        "facing": "left",
+        "pose": "sit",
+        "look": {
+         "hair": "bob"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "dad",
+        "x": 0.82,
+        "facing": "left",
+        "pose": "sit",
+        "look": {
+         "hair": "old",
+         "glasses": true
+        }
+       },
+       {
+        "type": "figure",
+        "id": "kid",
+        "x": 0.2,
+        "facing": "right",
+        "pose": "stand",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "say",
+        "who": "mom",
+        "text": "So what is it you actually *do*?"
+       }
+      ]
+     },
+     {
+      "w": 1.4,
+      "elements": [
+       {
+        "type": "figure",
+        "id": "kid",
+        "x": 0.4,
+        "facing": "right",
+        "pose": "talk",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "say",
+        "who": "kid",
+        "text": "I tell the computer what to do."
+       },
+       {
+        "type": "say",
+        "who": "kid",
+        "text": "It says I'm absolutely right."
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "couch",
+        "x": 0.68
+       },
+       {
+        "type": "figure",
+        "id": "mom",
+        "x": 0.58,
+        "facing": "left",
+        "pose": "sit",
+        "look": {
+         "hair": "bob"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "dad",
+        "x": 0.82,
+        "facing": "left",
+        "pose": "sit",
+        "look": {
+         "hair": "old",
+         "glasses": true
+        }
+       },
+       {
+        "type": "figure",
+        "id": "kid",
+        "x": 0.2,
+        "facing": "right",
+        "pose": "shrug",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "say",
+        "who": "dad",
+        "text": "And then it does it?"
+       },
+       {
+        "type": "say",
+        "who": "kid",
+        "text": "Then it does something else."
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "couch",
+        "x": 0.55
+       },
+       {
+        "type": "figure",
+        "id": "mom",
+        "x": 0.42,
+        "facing": "right",
+        "pose": "point",
+        "look": {
+         "hair": "bob"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "dad",
+        "x": 0.7,
+        "facing": "left",
+        "pose": "sit-slump",
+        "look": {
+         "hair": "old",
+         "glasses": true
+        }
+       },
+       {
+        "type": "say",
+        "who": "mom",
+        "text": "Oh, like your father."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

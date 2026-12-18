@@ -1,0 +1,409 @@
+{
+ "slug": "cat-fix",
+ "prompt": "A cat walks across the keyboard and fixes the production bug, and now nobody may touch the cat",
+ "model": "opus",
+ "rounds": 1,
+ "warnings": [],
+ "usd": 0.116,
+ "spec": {
+  "title": "Load-Bearing Cat",
+  "alt": "The diff was 41 j's and a semicolon. Reverting it brings the outage back, and nobody can explain why.",
+  "rows": [
+   {
+    "h": 200,
+    "panels": [
+     {
+      "caption": "2:47 AM",
+      "elements": [
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "type",
+        "look": {
+         "hair": "messy"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "Payments have been down for four hours. I've tried everything."
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "sit-slump",
+        "look": {
+         "hair": "messy"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "sketch",
+        "id": "cat",
+        "x": 0.5,
+        "y": 0.42,
+        "w": 0.24,
+        "h": 0.16,
+        "strokes": [
+         {
+          "points": [
+           [
+            0.2,
+            0.5
+           ],
+           [
+            0.5,
+            0.42
+           ],
+           [
+            0.75,
+            0.5
+           ],
+           [
+            0.72,
+            0.8
+           ],
+           [
+            0.25,
+            0.8
+           ],
+           [
+            0.15,
+            0.65
+           ]
+          ],
+          "closed": true,
+          "fill": "paper"
+         },
+         {
+          "points": [
+           [
+            0.68,
+            0.5
+           ],
+           [
+            0.7,
+            0.15
+           ],
+           [
+            0.77,
+            0.28
+           ],
+           [
+            0.87,
+            0.28
+           ],
+           [
+            0.94,
+            0.12
+           ],
+           [
+            0.97,
+            0.45
+           ],
+           [
+            0.9,
+            0.58
+           ],
+           [
+            0.74,
+            0.6
+           ]
+          ],
+          "closed": true,
+          "curve": false,
+          "fill": "paper"
+         },
+         {
+          "points": [
+           [
+            0.18,
+            0.6
+           ],
+           [
+            0.05,
+            0.45
+           ],
+           [
+            0.06,
+            0.15
+           ]
+          ]
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.8
+           ],
+           [
+            0.28,
+            1
+           ]
+          ]
+         },
+         {
+          "points": [
+           [
+            0.65,
+            0.8
+           ],
+           [
+            0.67,
+            1
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "type": "line",
+        "points": [
+         [
+          0.38,
+          0.3
+         ],
+         [
+          0.48,
+          0.3
+         ]
+        ],
+        "dashed": true
+       },
+       {
+        "type": "text",
+        "x": 0.5,
+        "y": 0.2,
+        "text": "jjjjjjj;;;;[[[[",
+        "size": 8,
+        "align": "center",
+        "keepCase": true
+       }
+      ]
+     },
+     {
+      "w": 1.2,
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "terminal",
+        "x": 0.5,
+        "y": 0.92,
+        "w": 0.86,
+        "h": 0.82,
+        "lines": [
+         "$ jjjjjjjjjjjjjj",
+         "jjjjjjjjjjjjjjjjjjjjjjjjjj;",
+         "[[[[[[[[",
+         "> deploying to prod...",
+         "> done",
+         "> health check: OK",
+         "> payments: OK"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 250,
+    "panels": [
+     {
+      "w": 1.4,
+      "caption": "9:00 AM",
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "table",
+        "x": 0.5
+       },
+       {
+        "type": "sketch",
+        "x": 0.4,
+        "y": 0.62,
+        "w": 0.2,
+        "h": 0.12,
+        "strokes": [
+         {
+          "points": [
+           [
+            0.2,
+            0.5
+           ],
+           [
+            0.5,
+            0.42
+           ],
+           [
+            0.75,
+            0.5
+           ],
+           [
+            0.72,
+            0.8
+           ],
+           [
+            0.25,
+            0.8
+           ],
+           [
+            0.15,
+            0.65
+           ]
+          ],
+          "closed": true,
+          "fill": "paper"
+         },
+         {
+          "points": [
+           [
+            0.68,
+            0.5
+           ],
+           [
+            0.7,
+            0.15
+           ],
+           [
+            0.77,
+            0.28
+           ],
+           [
+            0.87,
+            0.28
+           ],
+           [
+            0.94,
+            0.12
+           ],
+           [
+            0.97,
+            0.45
+           ],
+           [
+            0.9,
+            0.58
+           ],
+           [
+            0.74,
+            0.6
+           ]
+          ],
+          "closed": true,
+          "curve": false,
+          "fill": "paper"
+         },
+         {
+          "points": [
+           [
+            0.18,
+            0.6
+           ],
+           [
+            0.05,
+            0.45
+           ],
+           [
+            0.06,
+            0.15
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "type": "figure",
+        "id": "lead",
+        "x": 0.15,
+        "facing": "right",
+        "pose": "point",
+        "look": {
+         "hair": "long"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.85,
+        "facing": "left",
+        "pose": "stand",
+        "look": {
+         "hair": "messy"
+        }
+       },
+       {
+        "type": "say",
+        "who": "lead",
+        "text": "Nobody pets it, moves it, or changes its food.",
+        "width": 150
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "What did it change?",
+        "width": 110
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "lead",
+        "x": 0.4,
+        "facing": "right",
+        "pose": "shrug",
+        "look": {
+         "hair": "long"
+        }
+       },
+       {
+        "type": "say",
+        "who": "lead",
+        "text": "We don't know. That's why nobody touches the cat."
+       }
+      ]
+     },
+     {
+      "w": 1.3,
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "whiteboard",
+        "x": 0.55,
+        "y": 0.85,
+        "w": 0.7,
+        "h": 0.7,
+        "text": "ON-CALL",
+        "lines": [
+         "Mon: Priya",
+         "Tue: Dave",
+         "Wed-Sun: Mittens"
+        ]
+       },
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.1,
+        "facing": "right",
+        "pose": "arms-crossed",
+        "look": {
+         "hair": "messy"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

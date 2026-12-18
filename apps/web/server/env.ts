@@ -16,7 +16,12 @@ export const DEFAULT_PORT = project.apiPort
 // where it's used; that throws a MissingEnvError naming it. `add:*` recipes
 // add theirs here.
 const optionalKeys = {
-  // EXAMPLE_API_KEY: optionalSecret,
+  // The deployed generator's key (COMIC_WRITER=anthropic). Never in a local .env.
+  ANTHROPIC_API_KEY: optionalSecret,
+  // The /admin page's password, sent as the x-admin-token header. Unset: nobody is admin.
+  ADMIN_TOKEN: optionalSecret,
+  // Salt for hashing visitor addresses before they're stored.
+  IP_SALT: optionalSecret,
 }
 
 // Set by Drydock, never by hand: the deployed commit (the image tag), on an app
@@ -29,7 +34,11 @@ const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(DEFAULT_PORT),
   DATABASE_URL: z.url(),
   // Who writes comics: Claude Code on this machine's login (`claude -p`), or a canned comic for tests.
-  COMIC_WRITER: z.enum(['claude-code', 'fake']).default('claude-code'),
+  // Who writes comics: Claude Code on this machine's login (`claude -p`), the Anthropic API (deployed only), or a
+  // canned comic for tests.
+  COMIC_WRITER: z.enum(['claude-code', 'anthropic', 'fake']).default('claude-code'),
+  // What the generator may spend in total, in USD, until an admin changes it on /admin.
+  BUDGET_USD: z.coerce.number().min(0).default(50),
   ...optionalKeys,
   ...deployKeys,
 })

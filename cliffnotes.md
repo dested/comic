@@ -1,7 +1,7 @@
 # Ceiling (xkcd repo): CliffNotes
 
 > Living map of the project. Read this before any coding session.
-> Last updated: 2026-12-18. Deep briefing → `CLAUDE.md` · human quickstart → `README.md`.
+> Last updated: 2026-12-18 (public generator). Deep briefing → `CLAUDE.md` · human quickstart → `README.md`.
 
 ## Ceiling: what this project is
 
@@ -10,9 +10,18 @@ Sal's answer to xkcd 3338 "Internet Friends": **"Ceiling"**, a ~100-panel long c
 - **Engine, `packages/comic` (`@app/comic`)**: comic spec (zod, `src/schema.ts`) → SVG string (`src/render.ts` `renderComic`). Seeded wobbly pen (`pen.ts`, `rng.ts`), xkcd-script lettering turned into paths (`font.ts`; the TTF is CC BY-NC 3.0), stick figures with poses/hair/hats/held things (`figure.ts`), speech layout with packing, tails and avoidance (`render.ts` `layoutSpeech`, `text.ts`), ~55 props (`props.ts`), charts (`chart.ts`), crowds (`crowd.ts`), PNG encoder with crop + grayscale (`png.ts`). Layout problems come back as `warnings` (text past a head, speech on a prop): the generator hands them to the model to fix.
 - **The comic**: `packages/comic/story/ceiling.ts`. Render: `bun scripts/render.ts story/ceiling.ts --out /w/junk/xkcd/renders [--scale 2]` in `packages/comic` (prints JSON: paths, size, warnings; exit 1 on a schema error). Story sources: `plans/2026-12-17-story-notes.md`, research in `W:\junk\xkcd\research`.
 - **Model prompt**: `packages/comic/src/prompt.ts` (system guide built from the engine's own pose/prop lists, the fix-round prompt, `comicJsonSchema()` as draft-07 for `claude -p --json-schema`).
-- **Generator server, `apps/web/server/comics/`**: `writer.ts` (who writes: `claude -p` on this machine's Claude Code login with `ANTHROPIC_API_KEY` stripped, or `fakeWriter` when `COMIC_WRITER=fake`), `jobs.ts` (in-process queue, 2 at a time; draft → render → up to 2 fix rounds with the warnings; resumes queued/drawing rows on boot), `router.ts` (`comics.ceiling`, `comics.create` with 12/hour per IP, `comics.get`), `render.ts` (font, SVG/PNG, LRU cache, the 1200×630 card), `images.ts` (`/ceiling.svg|png`, `/ceiling-card.png`, `/c/<id>.svg|png`, `?scale=2`).
-- **Pages**: `/` the comic + the make form (`src/app/home.tsx`, `make-form.tsx`), `/make`, `/c/:id` (polls every 2 s while drawing; `src/app/comic.tsx`).
-- **Deployed writer is open**: a Drydock container has no Claude Code login, so `claude -p` won't run there. The public generator needs Sal's call (Anthropic API with a cap, or another way) before it ships.
+- **Generator server, `apps/web/server/comics/`**:
+  - `pipeline.ts` `makeComic()`: Haiku checks the prompt (`policy.ts` CHECK_SYSTEM) → the model writes JSON → render → up to 2 fix rounds fed the warnings → Haiku reviews every word of the finished comic (`comicText`). Shared by the queue and the seed script; no database.
+  - `models.ts`: one `ModelClient` interface, three clients. `claude-code` = `claude -p` on this machine's login, `ANTHROPIC_API_KEY` stripped (dev default). `anthropic` = the API, **deployed only**: refuses to construct without `DRYDOCK_COMMIT` (needs Drydock's Live check on) and reads `ANTHROPIC_API_KEY`; JSON in text, extracted and zod-checked; no refusal fallback on purpose. `fake` = tests (`reject` → refused, `unpublishable` → review refuses, `fail` → throws).
+  - `jobs.ts`: who may start a comic (`LIMITS`: 4/hour, 12/day, 1 in flight, 3 refusals/day per address; IPv6 grouped by /64; 40 waiting), the in-process queue (2 at a time locally, 4 on the API), runs, `resumeQueue` on boot, `generatorState()` (`not-ready` without a writer, `paused`, `spent`).
+  - `fund.ts`: the `Spend` ledger (every call, priced in `rules.ts` `PRICES`), `budgetUsd`/`open` in the `setting` table (env `BUDGET_USD` until /admin changes it), per-comic reserves while drawing.
+  - `rules.ts` (+ rule test): prices, `fundAllows`, `cleanPrompt` (3–400 chars, invisible characters out, no links), `addressKey`, `extractJson`.
+  - `router.ts`: `comics.fund|create|get|list|vote|report|how`. `admin.ts`: `admin.overview|setOpen|setBudget|hide|keep|feature` (x-admin-token = `ADMIN_TOKEN`). Reports from 3 addresses take a comic down; house comics and kept ones stay.
+  - `seeds.ts`: house comics (Ceiling as `/c/ceiling`, plus `seed/*.json`) upserted at boot; votes untouched. `apps/web/scripts/seed-comics.ts` writes new seeds through the real pipeline with `claude -p` (`--only slug --force`).
+  - `render.ts` (font, SVG/PNG, LRU, 740×440 thumbs, 1200×630 cards), `images.ts` (`/c/<id>.svg|png`, `/c/<id>/thumb.png|card.png`, `/demo/<name>.svg`, legacy `/ceiling.*`), `meta.ts` (per-comic og tags on `/c/<id>`).
+  - Client address: `app.set('trust proxy', 1)` (Drydock's Caddy rewrites X-Forwarded-For); stored only as a salted hash (`IP_SALT`). Votes key off a `v` visitor cookie and the address hash.
+- **Pages**: `/` landing (prompt, public notice, fund meter, hot comics, how it works, Ceiling), `/gallery` (hot/top/new, votes), `/c/:id` (waiting, refused, failed, taken down, done + vote/share/report), `/how` (the engine explained, drawings from `packages/comic/src/demos.ts`), `/admin` (token in localStorage).
+- **Deploy**: Drydock, **https://comic.dested.com** (project `xkcd`). Env in Drydock → Environment: `COMIC_WRITER=anthropic`, `BUDGET_USD`, `ADMIN_TOKEN`, `IP_SALT`, and `ANTHROPIC_API_KEY` (Sal adds it; until then the generator shows paused and everything else works). Live check on (`/healthz` containing `"commit":"{sha}"`): the API client needs `DRYDOCK_COMMIT`.
 - **Licensing**: xkcd is CC BY-NC 2.5 and the font CC BY-NC 3.0: non-commercial, credited in the footer, never xkcd's name or logo as branding.
 
 ## What the template is
@@ -278,12 +287,15 @@ Routes are explicit in `src/app/routes.tsx` (no file-based routing). All page ro
 
 | Route                  | Serves                                  | File                             | Loader                        |
 | ---------------------- | --------------------------------------- | -------------------------------- | ----------------------------- |
-| `/`                    | "Ceiling" + the make form               | `src/app/home.tsx`               | `homeLoader` (comics.ceiling) |
-| `/make`                | the make form alone                     | `src/app/make.tsx`               | —                             |
-| `/c/:id`               | one generated comic (waiting/failed/missing states) | `src/app/comic.tsx`  | `comicLoader` (comics.get)    |
-| `/ceiling.svg`, `.png` | the comic image (`?scale=2`)            | `server/comics/images.ts`        | —                             |
-| `/ceiling-card.png`    | 1200×630 link-preview card (og:image)   | `server/comics/images.ts`        | —                             |
-| `/c/<id>.svg`, `.png`  | a generated comic's image               | `server/comics/images.ts`        | —                             |
+| `/`                    | landing: prompt, fund, hot, how it works, Ceiling | `src/app/home.tsx`       | `homeLoader` (fund, list hot) |
+| `/gallery`             | every published comic, `?sort=hot|top|new` | `src/app/gallery.tsx`         | `galleryLoader` (list, infinite) |
+| `/how`                 | how the engine draws                    | `src/app/how.tsx`                | `howLoader` (comics.how)      |
+| `/c/:id`               | one comic and its states; `/c/ceiling` is Ceiling | `src/app/comic.tsx`    | `comicLoader` (comics.get)    |
+| `/admin`               | fund, pause, refused, reported (token)  | `src/app/admin.tsx`              | —                             |
+| `/c/<id>.svg`, `.png`  | a published comic (`?scale=2`)          | `server/comics/images.ts`        | —                             |
+| `/c/<id>/thumb.png`, `/card.png` | 740×440 gallery thumb, 1200×630 link preview | `server/comics/images.ts` | —                |
+| `/demo/<name>.svg`     | How it works drawings                   | `server/comics/images.ts`        | —                             |
+| `/ceiling.svg`, `.png`, `/ceiling-card.png` | kept for links already shared | `server/comics/images.ts`  | —                             |
 | `/healthz`             | DB ping + deployed `commit`             | `server/health.ts`               | —                             |
 | `/api/trpc/*`          | tRPC                                    | `server.ts` → `server/router.ts` | —                             |
 | unmatched GET          | 404 page (status 404)                   | `error-boundary.tsx`             | —                             |
@@ -304,7 +316,7 @@ Browser ↔ Express 5 (`server.ts`) ↔ Postgres. One Express server runs in dev
 
 ## Data model
 
-**This project:** one table, `Comic` (`comic`): id (8-char link id), prompt, model (`opus`|`sonnet`), status (`queued`|`drawing`|`done`|`failed`), title, spec (the comic JSON), warnings, error, rounds (fix rounds used), ms, timestamps. No auth tables (`--no-auth`), no Post (demo dropped). Template notes follow.
+**This project:** `Comic` (id, prompt, model, status `queued|checking|drawing|reviewing|done|failed|rejected`, spec, title, warnings, error, rounds, ms, source `user|house`, visible, featured, hiddenReason (`prompt:<cat>`, `comic:<cat>`, `reported`, `admin:<why>`, `kept`), votes, reports, costUsd, ipHash), `Vote` (comic + voter cookie hash, unique per address hash too), `Report` (comic + address hash), `Spend` (every model call: step, model, tokens, usd), `Setting` (`open`, `budgetUsd`). No auth tables (`--no-auth`). Template notes follow.
 
 `prisma/schema.prisma` — better-auth's required models (`User`, `Session`, `Account`, `Verification`) mapped to lowercase tables via `@@map`; fields are camelCase (better-auth queries by name) with snake_case `@map` columns. Demo model: `Post` (id, title, content, `authorId` → User `onDelete: Cascade`, createdAt), inside `// demo:start` … `// demo:end`; `demo:drop` removes it with a `DROP TABLE` migration. FK relations to `User` should cascade. Every schema change is a committed migration in `prisma/migrations/`; extensions, exclusion constraints, FTS triggers and expression indexes are hand-written SQL in a migration. A `--no-auth` fork has no auth tables (its init migration is regenerated).
 

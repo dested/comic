@@ -2,6 +2,10 @@
 
 > Append-only log of choices with rejected alternatives. Never reverse one silently — add a superseding entry.
 
+## 2026-12-18 — The public generator pays per call, capped, and is checked twice by Haiku
+
+Deployed, there's no Claude Code login, so the site calls the Anthropic API (Sal OK'd it with a hard cap, $50 to start). Every call is priced into a `Spend` ledger; new comics are refused once spend plus in-flight reserves would pass the budget, and `/admin` can pause or change the budget without a deploy. The API client refuses to start without `DRYDOCK_COMMIT`, so it can't bill from a laptop. Haiku 5.5 checks the prompt before anything is written and every word of the finished comic before it's published (about $0.0002 each); a refusal stops, with no fallback to another model. Prompts are public and say so. Limits are per salted address hash (IPv6 by /64): 4 an hour, 12 a day, 1 at a time, 3 refusals a day.
+
 ## 2026-12-18 — The comic is drawn by our own TypeScript engine, not an image model
 
 A comic is a zod spec (rows → panels → elements) that `@app/comic` draws to SVG deterministically (seeded wobble). A model writes the spec, never pixels. Why: the story needs exact words and exact callbacks across ~100 panels, the result must be reproducible and editable, and the renderer can report its own layout problems (`warnings`) so the model can fix them ("so long as Claude can see the results"). Lettering is the xkcd-script TTF turned into paths, so an SVG needs no font at view time.

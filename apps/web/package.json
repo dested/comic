@@ -36,6 +36,7 @@
     "test:e2e:update": "bun run test:flows:update"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@app/comic": "workspace:*",
     "@app/tokens": "workspace:*",
     "@base-ui/react": "catalog:",

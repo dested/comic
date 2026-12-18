@@ -1,0 +1,228 @@
+{
+ "slug": "it-depends",
+ "prompt": "The senior engineer's most powerful tool: saying 'it depends'",
+ "model": "opus",
+ "rounds": 0,
+ "warnings": [],
+ "usd": 0.042,
+ "spec": {
+  "title": "It Depends",
+  "alt": "At principal level, you're allowed to drop 'it' and just say 'depends,' then leave the meeting early.",
+  "rows": [
+   {
+    "h": 200,
+    "panels": [
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "jr",
+        "x": 0.27,
+        "facing": "right",
+        "pose": "talk",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "sr",
+        "x": 0.73,
+        "facing": "left",
+        "pose": "stand",
+        "look": {
+         "hair": "messy",
+         "beard": true,
+         "glasses": true
+        },
+        "hold": "mug"
+       },
+       {
+        "type": "say",
+        "who": "jr",
+        "text": "Should we use Postgres or MongoDB?"
+       },
+       {
+        "type": "say",
+        "who": "sr",
+        "text": "It depends."
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "jr",
+        "x": 0.27,
+        "facing": "right",
+        "pose": "shrug",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "sr",
+        "x": 0.73,
+        "facing": "left",
+        "pose": "stand",
+        "look": {
+         "hair": "messy",
+         "beard": true,
+         "glasses": true
+        },
+        "hold": "mug"
+       },
+       {
+        "type": "say",
+        "who": "jr",
+        "text": "On what?"
+       },
+       {
+        "type": "say",
+        "who": "sr",
+        "text": "On what you're trying to do."
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "jr",
+        "x": 0.27,
+        "facing": "right",
+        "pose": "talk",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "sr",
+        "x": 0.73,
+        "facing": "left",
+        "pose": "stand",
+        "look": {
+         "hair": "messy",
+         "beard": true,
+         "glasses": true
+        },
+        "hold": "mug"
+       },
+       {
+        "type": "say",
+        "who": "jr",
+        "text": "Okay, does *everything* depend?"
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "jr",
+        "x": 0.27,
+        "facing": "right",
+        "pose": "facepalm",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "sr",
+        "x": 0.73,
+        "facing": "left",
+        "pose": "arms-crossed",
+        "look": {
+         "hair": "messy",
+         "beard": true,
+         "glasses": true
+        }
+       },
+       {
+        "type": "say",
+        "who": "sr",
+        "text": "It depends."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 230,
+    "panels": [
+     {
+      "elements": [
+       {
+        "type": "chart",
+        "x": 0.08,
+        "y": 0.05,
+        "w": 0.86,
+        "h": 0.85,
+        "kind": "bar",
+        "title": "Answers that are 'it depends', by job title",
+        "yTicks": [
+         [
+          0,
+          "0%"
+         ],
+         [
+          50,
+          "50%"
+         ],
+         [
+          100,
+          "100%"
+         ]
+        ],
+        "yRange": [
+         0,
+         100
+        ],
+        "series": [],
+        "bars": [
+         [
+          "Intern",
+          2
+         ],
+         [
+          "Junior",
+          6
+         ],
+         [
+          "Mid",
+          25
+         ],
+         [
+          "Senior",
+          70
+         ],
+         [
+          "Staff",
+          94
+         ],
+         [
+          "Principal",
+          100
+         ]
+        ],
+        "notes": [
+         {
+          "x": 5,
+          "y": 100,
+          "text": "Including \"Want to get lunch?\"",
+          "dx": -190,
+          "dy": 10
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,285 @@
+{
+ "slug": "node-modules",
+ "prompt": "A time traveler from 2006 opens a modern JavaScript project’s node_modules",
+ "model": "opus",
+ "rounds": 1,
+ "warnings": [],
+ "usd": 0.127,
+ "spec": {
+  "title": "Dependency Tourism",
+  "alt": "He also tried to warn them about left-pad, but in 2006 nobody believed one eleven-line package could take down the internet.",
+  "rows": [
+   {
+    "h": 220,
+    "panels": [
+     {
+      "caption": "2026",
+      "elements": [
+       {
+        "type": "figure",
+        "id": "tt",
+        "x": 0.28,
+        "facing": "right",
+        "pose": "wave",
+        "look": {
+         "hair": "spiky",
+         "glasses": true
+        }
+       },
+       {
+        "type": "line",
+        "points": [
+         [
+          0.12,
+          0.55
+         ],
+         [
+          0.04,
+          0.5
+         ]
+        ]
+       },
+       {
+        "type": "line",
+        "points": [
+         [
+          0.12,
+          0.68
+         ],
+         [
+          0.03,
+          0.7
+         ]
+        ]
+       },
+       {
+        "type": "line",
+        "points": [
+         [
+          0.13,
+          0.8
+         ],
+         [
+          0.05,
+          0.86
+         ]
+        ]
+       },
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.76,
+        "facing": "left",
+        "pose": "stand",
+        "look": {
+         "hair": "bun"
+        }
+       },
+       {
+        "type": "say",
+        "who": "tt",
+        "text": "I'm from 2006. How do websites work now?"
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "Here's my to-do app."
+       }
+      ]
+     },
+     {
+      "w": 1.2,
+      "elements": [
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.2,
+        "facing": "right",
+        "pose": "type",
+        "look": {
+         "hair": "bun"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "prop",
+        "kind": "terminal",
+        "x": 0.66,
+        "y": 0.6,
+        "w": 0.5,
+        "h": 0.36,
+        "lines": [
+         "$ npm install",
+         "added 1,412 packages",
+         "in 38s",
+         "",
+         "214 vulnerabilities"
+        ]
+       },
+       {
+        "type": "figure",
+        "id": "tt",
+        "x": 0.88,
+        "facing": "left",
+        "pose": "lean-in",
+        "look": {
+         "hair": "spiky",
+         "glasses": true
+        }
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "tt",
+        "x": 0.28,
+        "facing": "right",
+        "pose": "point",
+        "look": {
+         "hair": "spiky",
+         "glasses": true
+        }
+       },
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.75,
+        "facing": "left",
+        "pose": "stand",
+        "look": {
+         "hair": "bun"
+        }
+       },
+       {
+        "type": "say",
+        "who": "tt",
+        "text": "What's node_modules?"
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "Don't open that."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 260,
+    "panels": [
+     {
+      "w": 1.6,
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "terminal",
+        "x": 0.27,
+        "y": 0.95,
+        "w": 0.48,
+        "h": 0.62,
+        "lines": [
+         "$ ls node_modules",
+         "is-odd/",
+         "is-even/",
+         "is-number/",
+         "kind-of/",
+         "left-pad/",
+         "isarray/",
+         "... 1,405 more"
+        ]
+       },
+       {
+        "type": "figure",
+        "id": "tt",
+        "x": 0.75,
+        "facing": "left",
+        "pose": "hands-on-head",
+        "look": {
+         "hair": "spiky",
+         "glasses": true
+        }
+       },
+       {
+        "type": "say",
+        "who": "tt",
+        "text": "This one checks if a number is odd. It has *dependencies*.",
+        "width": 130,
+        "at": [
+         0.56,
+         0.05
+        ]
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "tt",
+        "x": 0.28,
+        "facing": "right",
+        "pose": "stand",
+        "look": {
+         "hair": "spiky",
+         "glasses": true
+        }
+       },
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.75,
+        "facing": "left",
+        "pose": "shrug",
+        "look": {
+         "hair": "bun"
+        }
+       },
+       {
+        "type": "say",
+        "who": "tt",
+        "text": "How big is the to-do list?"
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "340 megabytes."
+       }
+      ]
+     },
+     {
+      "w": 1.2,
+      "caption": "2006",
+      "elements": [
+       {
+        "type": "figure",
+        "id": "tt",
+        "x": 0.25,
+        "facing": "right",
+        "pose": "type",
+        "look": {
+         "hair": "spiky",
+         "glasses": true
+        },
+        "desk": "crt"
+       },
+       {
+        "type": "say",
+        "who": "tt.computer",
+        "text": "<script src=\"jquery.js\">",
+        "style": "electronic",
+        "keepCase": true
+       },
+       {
+        "type": "say",
+        "who": "tt",
+        "text": "Enjoy it while it lasts."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

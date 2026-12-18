@@ -1,0 +1,224 @@
+{
+ "slug": "hn-expert",
+ "prompt": "A Hacker News commenter explains the inventor’s own invention to the inventor",
+ "model": "opus",
+ "rounds": 0,
+ "warnings": [],
+ "usd": 0.046,
+ "spec": {
+  "title": "Show HN",
+  "alt": "Now the Wikipedia article cites his comment, and my edits keep getting reverted because I'm not a reliable source.",
+  "rows": [
+   {
+    "h": 200,
+    "panels": [
+     {
+      "caption": "Hacker News",
+      "elements": [
+       {
+        "type": "figure",
+        "id": "inv",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "type",
+        "look": {
+         "hair": "short",
+         "beard": true
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "inv.computer",
+        "text": "Show HN: Burrow, the key-value store I wrote in 2011",
+        "style": "electronic"
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "com",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "type",
+        "look": {
+         "hair": "spiky",
+         "glasses": true
+        },
+        "desk": "laptop"
+       },
+       {
+        "type": "say",
+        "who": "com",
+        "text": "Neat, but the author clearly doesn't get why it's fast."
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "inv",
+        "x": 0.27,
+        "facing": "right",
+        "pose": "talk",
+        "look": {
+         "hair": "short",
+         "beard": true
+        }
+       },
+       {
+        "type": "figure",
+        "id": "com",
+        "x": 0.75,
+        "facing": "left",
+        "pose": "lean-back",
+        "look": {
+         "hair": "spiky",
+         "glasses": true
+        }
+       },
+       {
+        "type": "say",
+        "who": "inv",
+        "text": "I'm the author."
+       },
+       {
+        "type": "say",
+        "who": "com",
+        "text": "Great, then this will help."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 260,
+    "panels": [
+     {
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "browser",
+        "x": 0.5,
+        "y": 0.92,
+        "w": 0.62,
+        "h": 0.84,
+        "text": "news.ycombinator.com/item?id=41925501",
+        "lines": [
+         "kev_dev | 2 hours ago",
+         "",
+         "To understand Burrow, you have to understand",
+         "its author: probably a grad student, under",
+         "deadline, who stumbled into log-structured",
+         "merging without realising it.",
+         "",
+         "The real reason it's fast (which he missed):",
+         "1. Append-only writes",
+         "2. Bloom filters",
+         "3. The thing he describes in his own README",
+         "",
+         "[ 4,212 more words ]"
+        ]
+       },
+       {
+        "type": "figure",
+        "id": "inv",
+        "x": 0.09,
+        "facing": "right",
+        "pose": "facepalm",
+        "look": {
+         "hair": "short",
+         "beard": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 200,
+    "panels": [
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "inv",
+        "x": 0.27,
+        "facing": "right",
+        "pose": "point",
+        "look": {
+         "hair": "short",
+         "beard": true
+        }
+       },
+       {
+        "type": "figure",
+        "id": "com",
+        "x": 0.75,
+        "facing": "left",
+        "pose": "arms-crossed",
+        "look": {
+         "hair": "spiky",
+         "glasses": true
+        }
+       },
+       {
+        "type": "say",
+        "who": "inv",
+        "text": "That's not why I built it. I was there."
+       },
+       {
+        "type": "say",
+        "who": "com",
+        "text": "Source?"
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "inv",
+        "x": 0.5,
+        "facing": "right",
+        "pose": "stand",
+        "look": {
+         "hair": "short",
+         "beard": true
+        }
+       }
+      ]
+     },
+     {
+      "w": 1.5,
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "browser",
+        "x": 0.5,
+        "y": 0.92,
+        "w": 0.9,
+        "h": 0.84,
+        "text": "news.ycombinator.com",
+        "lines": [
+         "▲ 847 points  kev_dev",
+         "   \"To understand Burrow, you have to...\"",
+         "",
+         "▲ -4 points  burrow_author",
+         "   [flagged]",
+         "",
+         "▲ 212 points  kev_dev",
+         "   \"Respectfully, I think the author is",
+         "    too close to the project to see it.\""
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "slug": "haiku-debt",
+ "prompt": "An AI asked for a haiku about technical debt keeps adding footnotes",
+ "model": "opus",
+ "rounds": 0,
+ "warnings": [],
+ "usd": 0.047,
+ "spec": {
+  "title": "Haiku",
+  "alt": "[14] The haiku now comes to 5-7-5-312. Footnote 9 is wrapped in try/except and has never been read.",
+  "rows": [
+   {
+    "h": 200,
+    "panels": [
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "sal",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "type",
+        "look": {
+         "hair": "short"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "sal",
+        "text": "Write me a haiku about technical debt."
+       }
+      ]
+     },
+     {
+      "w": 1.3,
+      "elements": [
+       {
+        "type": "figure",
+        "id": "sal",
+        "x": 0.25,
+        "facing": "right",
+        "pose": "sit",
+        "look": {
+         "hair": "short"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "sal.computer",
+        "text": "Old code, still running[1]\nnobody dares to touch it[2]\nit works, don't ask why[3]",
+        "style": "electronic",
+        "keepCase": true
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "sal",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "lean-in",
+        "look": {
+         "hair": "short"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "sal",
+        "text": "Nice. What are the little numbers?"
+       },
+       {
+        "type": "say",
+        "who": "sal.computer",
+        "text": "Context.",
+        "style": "electronic"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 320,
+    "panels": [
+     {
+      "caption": "Page 1 of 14",
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "editor",
+        "x": 0.5,
+        "y": 0.96,
+        "w": 0.88,
+        "h": 0.8,
+        "text": "haiku_final_v2.txt",
+        "lines": [
+         "Old code, still running[1]",
+         "nobody dares to touch it[2]",
+         "it works, don't ask why[3]",
+         "",
+         "[1] Since 2011. Do not restart it on a Tuesday (see [6]).",
+         "[2] Dave touched it once. See [4].",
+         "[3] Actually, see JIRA-4471 (Closed: Won't Fix).",
+         "[4] Dave no longer works here. Reasons unrelated, per HR, see [5].",
+         "[5] Deprecated. Use [2] instead.",
+         "[6] Tuesdays were fixed in [7].",
+         "[7] TODO: write [7].",
+         "[8] This footnote intentionally left blank. Removing it breaks [3].",
+         "[9] Legacy. Kept for compatibility with haikus written before 2019.",
+         "~[10] As discussed in"
+        ],
+        "size": 8
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 200,
+    "panels": [
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "sal",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "type",
+        "look": {
+         "hair": "short"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "sal",
+        "text": "Can you just remove the footnotes?"
+       }
+      ]
+     },
+     {
+      "w": 1.2,
+      "elements": [
+       {
+        "type": "figure",
+        "id": "sal",
+        "x": 0.25,
+        "facing": "right",
+        "pose": "sit",
+        "look": {
+         "hair": "short"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "sal.computer",
+        "text": "Not safely. Line 2 depends on footnote 8, which nobody understands.",
+        "style": "electronic"
+       }
+      ]
+     },
+     {
+      "w": 1.2,
+      "elements": [
+       {
+        "type": "figure",
+        "id": "sal",
+        "x": 0.25,
+        "facing": "right",
+        "pose": "sit-slump",
+        "look": {
+         "hair": "short"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "say",
+        "who": "sal.computer",
+        "text": "I can add a footnote saying we'll clean them up next sprint.",
+        "style": "electronic"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,1106 @@
+{
+ "slug": "microservices",
+ "prompt": "The microservices diagram becomes self-aware and asks for a monolith",
+ "model": "opus",
+ "rounds": 0,
+ "warnings": [],
+ "usd": 0.092,
+ "spec": {
+  "title": "Service Mesh",
+  "alt": "The follow-up meeting was split into six smaller meetings, each with its own calendar invite and none of them able to decide anything without the others.",
+  "rows": [
+   {
+    "h": 220,
+    "panels": [
+     {
+      "w": 1.4,
+      "caption": "Architecture review",
+      "elements": [
+       {
+        "type": "figure",
+        "id": "arch",
+        "x": 0.18,
+        "facing": "right",
+        "pose": "point",
+        "look": {
+         "hair": "short",
+         "glasses": true
+        }
+       },
+       {
+        "type": "sketch",
+        "id": "diagram",
+        "x": 0.4,
+        "y": 0.4,
+        "w": 0.52,
+        "h": 0.48,
+        "strokes": [
+         {
+          "points": [
+           [
+            0,
+            0
+           ],
+           [
+            1,
+            0
+           ],
+           [
+            1,
+            1
+           ],
+           [
+            0,
+            1
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.1,
+            0.15
+           ],
+           [
+            0.3,
+            0.15
+           ],
+           [
+            0.3,
+            0.35
+           ],
+           [
+            0.1,
+            0.35
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.6,
+            0.1
+           ],
+           [
+            0.85,
+            0.1
+           ],
+           [
+            0.85,
+            0.3
+           ],
+           [
+            0.6,
+            0.3
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.4,
+            0.45
+           ],
+           [
+            0.6,
+            0.45
+           ],
+           [
+            0.6,
+            0.6
+           ],
+           [
+            0.4,
+            0.6
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.1,
+            0.7
+           ],
+           [
+            0.3,
+            0.7
+           ],
+           [
+            0.3,
+            0.88
+           ],
+           [
+            0.1,
+            0.88
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.68,
+            0.68
+           ],
+           [
+            0.9,
+            0.68
+           ],
+           [
+            0.9,
+            0.88
+           ],
+           [
+            0.68,
+            0.88
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.25
+           ],
+           [
+            0.6,
+            0.2
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.25,
+            0.35
+           ],
+           [
+            0.45,
+            0.45
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.7,
+            0.3
+           ],
+           [
+            0.55,
+            0.45
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.45,
+            0.6
+           ],
+           [
+            0.25,
+            0.7
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.58,
+            0.6
+           ],
+           [
+            0.75,
+            0.68
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.8
+           ],
+           [
+            0.68,
+            0.78
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.15,
+            0.7
+           ],
+           [
+            0.15,
+            0.35
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.82,
+            0.68
+           ],
+           [
+            0.82,
+            0.3
+           ]
+          ],
+          "width": 1.2
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "who": "arch",
+        "text": "...and Auth calls Users, which calls Auth, which calls Users..."
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "arch",
+        "x": 0.25,
+        "facing": "right",
+        "pose": "stand",
+        "look": {
+         "hair": "short",
+         "glasses": true
+        }
+       },
+       {
+        "type": "sketch",
+        "id": "diagram",
+        "x": 0.45,
+        "y": 0.45,
+        "w": 0.5,
+        "h": 0.43,
+        "strokes": [
+         {
+          "points": [
+           [
+            0,
+            0
+           ],
+           [
+            1,
+            0
+           ],
+           [
+            1,
+            1
+           ],
+           [
+            0,
+            1
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.1,
+            0.15
+           ],
+           [
+            0.3,
+            0.15
+           ],
+           [
+            0.3,
+            0.35
+           ],
+           [
+            0.1,
+            0.35
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.6,
+            0.1
+           ],
+           [
+            0.85,
+            0.1
+           ],
+           [
+            0.85,
+            0.3
+           ],
+           [
+            0.6,
+            0.3
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.4,
+            0.45
+           ],
+           [
+            0.6,
+            0.45
+           ],
+           [
+            0.6,
+            0.6
+           ],
+           [
+            0.4,
+            0.6
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.1,
+            0.7
+           ],
+           [
+            0.3,
+            0.7
+           ],
+           [
+            0.3,
+            0.88
+           ],
+           [
+            0.1,
+            0.88
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.68,
+            0.68
+           ],
+           [
+            0.9,
+            0.68
+           ],
+           [
+            0.9,
+            0.88
+           ],
+           [
+            0.68,
+            0.88
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.25
+           ],
+           [
+            0.6,
+            0.2
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.45,
+            0.6
+           ],
+           [
+            0.25,
+            0.7
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.8
+           ],
+           [
+            0.68,
+            0.78
+           ]
+          ],
+          "width": 1.2
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "who": "diagram",
+        "text": "Can I say something?",
+        "style": "electronic"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 220,
+    "panels": [
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "arch",
+        "x": 0.22,
+        "facing": "right",
+        "pose": "lean-back",
+        "look": {
+         "hair": "short",
+         "glasses": true
+        }
+       },
+       {
+        "type": "sketch",
+        "id": "diagram",
+        "x": 0.45,
+        "y": 0.5,
+        "w": 0.5,
+        "h": 0.4,
+        "strokes": [
+         {
+          "points": [
+           [
+            0,
+            0
+           ],
+           [
+            1,
+            0
+           ],
+           [
+            1,
+            1
+           ],
+           [
+            0,
+            1
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.1,
+            0.15
+           ],
+           [
+            0.3,
+            0.15
+           ],
+           [
+            0.3,
+            0.35
+           ],
+           [
+            0.1,
+            0.35
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.6,
+            0.1
+           ],
+           [
+            0.85,
+            0.1
+           ],
+           [
+            0.85,
+            0.3
+           ],
+           [
+            0.6,
+            0.3
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.4,
+            0.45
+           ],
+           [
+            0.6,
+            0.45
+           ],
+           [
+            0.6,
+            0.6
+           ],
+           [
+            0.4,
+            0.6
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.1,
+            0.7
+           ],
+           [
+            0.3,
+            0.7
+           ],
+           [
+            0.3,
+            0.88
+           ],
+           [
+            0.1,
+            0.88
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.68,
+            0.68
+           ],
+           [
+            0.9,
+            0.68
+           ],
+           [
+            0.9,
+            0.88
+           ],
+           [
+            0.68,
+            0.88
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.25
+           ],
+           [
+            0.6,
+            0.2
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.45,
+            0.6
+           ],
+           [
+            0.25,
+            0.7
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.8
+           ],
+           [
+            0.68,
+            0.78
+           ]
+          ],
+          "width": 1.2
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "who": "diagram",
+        "text": "To remember your name I make 14 network calls. Half time out.",
+        "style": "electronic"
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "arch",
+        "x": 0.22,
+        "facing": "right",
+        "pose": "stand",
+        "look": {
+         "hair": "short",
+         "glasses": true
+        }
+       },
+       {
+        "type": "sketch",
+        "id": "diagram",
+        "x": 0.45,
+        "y": 0.5,
+        "w": 0.5,
+        "h": 0.4,
+        "strokes": [
+         {
+          "points": [
+           [
+            0,
+            0
+           ],
+           [
+            1,
+            0
+           ],
+           [
+            1,
+            1
+           ],
+           [
+            0,
+            1
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.1,
+            0.15
+           ],
+           [
+            0.3,
+            0.15
+           ],
+           [
+            0.3,
+            0.35
+           ],
+           [
+            0.1,
+            0.35
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.6,
+            0.1
+           ],
+           [
+            0.85,
+            0.1
+           ],
+           [
+            0.85,
+            0.3
+           ],
+           [
+            0.6,
+            0.3
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.4,
+            0.45
+           ],
+           [
+            0.6,
+            0.45
+           ],
+           [
+            0.6,
+            0.6
+           ],
+           [
+            0.4,
+            0.6
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.1,
+            0.7
+           ],
+           [
+            0.3,
+            0.7
+           ],
+           [
+            0.3,
+            0.88
+           ],
+           [
+            0.1,
+            0.88
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.68,
+            0.68
+           ],
+           [
+            0.9,
+            0.68
+           ],
+           [
+            0.9,
+            0.88
+           ],
+           [
+            0.68,
+            0.88
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.25
+           ],
+           [
+            0.6,
+            0.2
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.45,
+            0.6
+           ],
+           [
+            0.25,
+            0.7
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.8
+           ],
+           [
+            0.68,
+            0.78
+           ]
+          ],
+          "width": 1.2
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "who": "diagram",
+        "text": "I just want to be *one thing.*",
+        "style": "electronic"
+       }
+      ]
+     },
+     {
+      "w": 1.3,
+      "elements": [
+       {
+        "type": "figure",
+        "id": "arch",
+        "x": 0.15,
+        "facing": "right",
+        "pose": "think",
+        "look": {
+         "hair": "short",
+         "glasses": true
+        }
+       },
+       {
+        "type": "sketch",
+        "id": "diagram",
+        "x": 0.55,
+        "y": 0.5,
+        "w": 0.4,
+        "h": 0.4,
+        "strokes": [
+         {
+          "points": [
+           [
+            0,
+            0
+           ],
+           [
+            1,
+            0
+           ],
+           [
+            1,
+            1
+           ],
+           [
+            0,
+            1
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.1,
+            0.15
+           ],
+           [
+            0.3,
+            0.15
+           ],
+           [
+            0.3,
+            0.35
+           ],
+           [
+            0.1,
+            0.35
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.6,
+            0.1
+           ],
+           [
+            0.85,
+            0.1
+           ],
+           [
+            0.85,
+            0.3
+           ],
+           [
+            0.6,
+            0.3
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.4,
+            0.45
+           ],
+           [
+            0.6,
+            0.45
+           ],
+           [
+            0.6,
+            0.6
+           ],
+           [
+            0.4,
+            0.6
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.1,
+            0.7
+           ],
+           [
+            0.3,
+            0.7
+           ],
+           [
+            0.3,
+            0.88
+           ],
+           [
+            0.1,
+            0.88
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.68,
+            0.68
+           ],
+           [
+            0.9,
+            0.68
+           ],
+           [
+            0.9,
+            0.88
+           ],
+           [
+            0.68,
+            0.88
+           ]
+          ],
+          "closed": true,
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.25
+           ],
+           [
+            0.6,
+            0.2
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.45,
+            0.6
+           ],
+           [
+            0.25,
+            0.7
+           ]
+          ],
+          "width": 1.2
+         },
+         {
+          "points": [
+           [
+            0.3,
+            0.8
+           ],
+           [
+            0.68,
+            0.78
+           ]
+          ],
+          "width": 1.2
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "who": "arch",
+        "text": "Okay. Let's split this into a few smaller meetings."
+       },
+       {
+        "type": "say",
+        "who": "diagram",
+        "text": "That's how this *started.*",
+        "style": "electronic"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

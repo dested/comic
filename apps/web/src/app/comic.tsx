@@ -1,10 +1,53 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { modelName, type ComicDetail } from '~/components/comics/types'
+import { VoteButton } from '~/components/comics/vote-button'
 import { Button, buttonVariants } from '~/components/ui/button'
 import { useTRPC } from '~/lib/trpc'
 
-const WAIT_LINES = ['Sharpening the pencil', 'Drawing stick figures', 'Lettering by hand', 'Checking that nobody talks through their own head', 'Erasing a joke that was too long']
+const WAIT_LINES = ['Sharpening the pencil', 'Drawing stick figures', 'Lettering by hand', 'Checking nobody talks through their own head', 'Cutting a joke that ran long']
+const WAITING = new Set<ComicDetail['status']>(['queued', 'checking', 'drawing', 'reviewing'])
+
+function Message({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <section className="space-y-4 py-16 text-center">
+      <h1 className="font-display text-3xl uppercase tracking-wide">{title}</h1>
+      {children}
+    </section>
+  )
+}
+
+function Waiting({ c, tick }: { c: ComicDetail | undefined; tick: number }) {
+  const title = !c
+    ? 'Drawing…'
+    : c.status === 'queued'
+      ? c.queuePosition
+        ? `Number ${c.queuePosition} in line`
+        : 'In line'
+      : c.status === 'checking'
+        ? 'Reading your prompt…'
+        : c.status === 'reviewing'
+          ? 'Reading it over…'
+          : `${WAIT_LINES[tick % WAIT_LINES.length] ?? 'Drawing'}…`
+  return <Message title={title}>{c ? <p className="mx-auto max-w-md text-muted-foreground">“{c.prompt}”</p> : null}</Message>
+}
+
+function Report({ id }: { id: string }) {
+  const trpc = useTRPC()
+  const report = useMutation(trpc.comics.report.mutationOptions())
+  if (report.isSuccess) return <span className="text-xs text-muted-foreground">Reported. Thanks.</span>
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (window.confirm('Report this comic? Enough reports take it down until someone looks.')) report.mutate({ id })
+      }}
+      className="text-xs text-muted-foreground underline-offset-2 hover:underline">
+      Report
+    </button>
+  )
+}
 
 export function ComicPage() {
   const { id = '' } = useParams()
@@ -13,13 +56,14 @@ export function ComicPage() {
     ...trpc.comics.get.queryOptions({ id }),
     refetchInterval: (query) => {
       const s = query.state.data?.status
-      return s === 'done' || s === 'failed' ? false : 2000
+      return s && WAITING.has(s) ? 2000 : false
     },
   })
   const [copied, setCopied] = useState(false)
   const [tick, setTick] = useState(0)
-  const waiting = !q.data || q.data.status === 'queued' || q.data.status === 'drawing'
-  const title = q.data?.status === 'done' ? q.data.title : null
+  const c = q.data
+  const waiting = c === undefined || (c !== null && WAITING.has(c.status))
+  const title = c?.status === 'done' ? c.title : null
   useEffect(() => {
     if (title) document.title = `${title} · Ceiling`
   }, [title])
@@ -29,55 +73,89 @@ export function ComicPage() {
     return () => window.clearInterval(t)
   }, [waiting])
 
-  if (q.isError || q.data === null) {
+  if (q.isError || c === null) {
     return (
-      <section className="space-y-4 text-center">
-        <h1 className="font-display text-3xl uppercase">No comic here</h1>
-        <Link to="/make" className={buttonVariants()}>Make one</Link>
-      </section>
+      <Message title="No comic here">
+        <Link to="/" className={buttonVariants()}>
+          Make one
+        </Link>
+      </Message>
     )
   }
-  const c = q.data
-  if (!c || c.status === 'queued' || c.status === 'drawing') {
+  if (!c || WAITING.has(c.status)) return <Waiting c={c} tick={tick} />
+  if (c.status === 'rejected') {
     return (
-      <section className="space-y-4 py-16 text-center">
-        <h1 className="font-display text-3xl uppercase">
-          {c?.queuePosition ? `Number ${c.queuePosition} in line` : `${WAIT_LINES[tick % WAIT_LINES.length] ?? 'Drawing'}…`}
-        </h1>
-        {c ? <p className="mx-auto max-w-md text-muted-foreground">"{c.prompt}"</p> : null}
-      </section>
+      <Message title="We won’t draw that one">
+        <p className="mx-auto max-w-md">{c.reason}</p>
+        <Link to="/" className={buttonVariants()}>
+          Try another idea
+        </Link>
+      </Message>
+    )
+  }
+  if (c.status === 'removed') {
+    return (
+      <Message title="This comic was taken down">
+        <Link to="/gallery" className={buttonVariants()}>
+          See the gallery
+        </Link>
+      </Message>
     )
   }
   if (c.status === 'failed') {
     return (
-      <section className="space-y-4 py-16 text-center">
-        <h1 className="font-display text-3xl uppercase">That one didn't draw</h1>
-        <p className="mx-auto max-w-md text-sm text-muted-foreground">{c.error}</p>
-        <Link to="/make" className={buttonVariants()}>Try again</Link>
-      </section>
+      <Message title="That one didn’t draw">
+        <p className="mx-auto max-w-md text-muted-foreground">“{c.prompt}”</p>
+        <Link to="/" className={buttonVariants()}>
+          Try again
+        </Link>
+      </Message>
     )
   }
+
   const copy = async () => {
     await navigator.clipboard.writeText(window.location.href)
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1500)
   }
+  const house = c.source === 'house'
   return (
     <article className="space-y-5">
       <h1 className="text-center font-display text-4xl uppercase tracking-wide">{c.title}</h1>
       <figure className="mx-auto max-w-[740px]">
-        <img src={`/c/${c.id}.png`} srcSet={`/c/${c.id}.png 1x, /c/${c.id}.png?scale=2 2x`} alt={c.title ?? 'A comic'} title={c.alt ?? undefined} className="h-auto w-full" />
+        <img
+          src={`/c/${c.id}.png`}
+          srcSet={`/c/${c.id}.png 1x, /c/${c.id}.png?scale=2 2x`}
+          width={c.width ?? undefined}
+          height={c.height ?? undefined}
+          alt={c.title ?? 'A comic'}
+          title={c.alt ?? undefined}
+          className="h-auto w-full"
+        />
         {c.alt ? <figcaption className="mt-3 text-center text-sm italic text-muted-foreground">{c.alt}</figcaption> : null}
       </figure>
       <div className="mx-auto flex max-w-[740px] flex-wrap items-center justify-center gap-3">
-        <Button variant="outline" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</Button>
-        <a href={`/c/${c.id}.png?scale=2`} download={`${c.id}.png`} className={buttonVariants({ variant: 'outline' })}>Download PNG</a>
-        <Link to="/make" className={buttonVariants()}>Make another</Link>
+        <VoteButton id={c.id} votes={c.votes} voted={c.voted} size="lg" />
+        <Button variant="outline" size="lg" onClick={copy}>
+          {copied ? 'Copied' : 'Copy link'}
+        </Button>
+        <a href={`/c/${c.id}.png?scale=2`} download={`${c.id}.png`} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+          Download
+        </a>
+        <Link to="/" className={buttonVariants({ size: 'lg' })}>
+          Make one
+        </Link>
       </div>
       <p className="text-center text-xs text-muted-foreground">
-        "{c.prompt}" · {c.model === 'opus' ? 'Opus 5.5' : 'Sonnet 5.5'}
-        {c.seconds !== null ? ` · ${c.seconds}s` : ''}
-        {c.rounds ? ` · fixed its own layout ${c.rounds}×` : ''}
+        {c.id === 'ceiling' ? 'By Sal, with Claude' : `“${c.prompt}” · ${modelName(c.model)}`}
+        {!house && c.seconds !== null ? ` · ${c.seconds}s` : ''}
+        {!house && c.rounds ? ` · fixed its own layout ${c.rounds}×` : ''}
+        {house ? null : (
+          <>
+            {' · '}
+            <Report id={c.id} />
+          </>
+        )}
       </p>
     </article>
   )

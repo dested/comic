@@ -1,0 +1,212 @@
+{
+ "slug": "standup",
+ "prompt": "A standup meeting where every update is \"still blocked on the standup\"",
+ "model": "opus",
+ "rounds": 1,
+ "warnings": [],
+ "usd": 0.08,
+ "spec": {
+  "title": "Blockers",
+  "alt": "The standup has its own Jira ticket. It has been 'In Progress' for 14 sprints and was story-pointed at 1.",
+  "rows": [
+   {
+    "h": 240,
+    "panels": [
+     {
+      "w": 1.6,
+      "caption": "Standup, 9:00",
+      "elements": [
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.25,
+        "facing": "right",
+        "pose": "talk",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "lead",
+        "x": 0.78,
+        "facing": "left",
+        "pose": "stand",
+        "look": {
+         "hair": "long"
+        },
+        "hold": "mug"
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "Yesterday: standup. Today: standup. Blocker: standup.",
+        "width": 150
+       },
+       {
+        "type": "say",
+        "who": "lead",
+        "text": "Thanks. Priya?"
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "priya",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "shrug",
+        "look": {
+         "hair": "ponytail"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "ken",
+        "x": 0.72,
+        "facing": "left",
+        "pose": "stand",
+        "look": {
+         "hair": "messy",
+         "beard": true
+        }
+       },
+       {
+        "type": "say",
+        "who": "priya",
+        "text": "Same."
+       },
+       {
+        "type": "say",
+        "who": "ken",
+        "text": "Same, but mine's high priority."
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "lead",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "talk",
+        "look": {
+         "hair": "long"
+        },
+        "hold": "mug"
+       },
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.72,
+        "facing": "left",
+        "pose": "point",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "say",
+        "who": "lead",
+        "text": "Any blockers I can help remove?"
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "This."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 210,
+    "panels": [
+     {
+      "w": 1.5,
+      "caption": "4:45 PM",
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "clock",
+        "x": 0.5,
+        "y": 0.35,
+        "value": 16.75
+       },
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.15,
+        "facing": "right",
+        "pose": "sit-ground",
+        "look": {
+         "hair": "short"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "priya",
+        "x": 0.35,
+        "facing": "right",
+        "pose": "lean-back",
+        "look": {
+         "hair": "ponytail"
+        }
+       },
+       {
+        "type": "figure",
+        "id": "ken",
+        "x": 0.6,
+        "facing": "right",
+        "pose": "lie",
+        "look": {
+         "hair": "messy",
+         "beard": true
+        }
+       },
+       {
+        "type": "figure",
+        "id": "lead",
+        "x": 0.85,
+        "facing": "left",
+        "pose": "talk",
+        "look": {
+         "hair": "long"
+        },
+        "hold": "mug"
+       },
+       {
+        "type": "say",
+        "who": "lead",
+        "text": "Great discussion. Let's take this offline."
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "prop",
+        "kind": "calendar",
+        "x": 0.5,
+        "y": 0.85,
+        "w": 0.8,
+        "h": 0.6,
+        "text": "Tomorrow 8:30: Pre-standup sync"
+       },
+       {
+        "type": "text",
+        "x": 0.5,
+        "y": 0.12,
+        "text": "Invite accepted (4/4)",
+        "align": "center"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -17,6 +17,7 @@ import {
   type LineEl,
   type SayEl,
   type ShapeEl,
+  type SketchEl,
   type TextEl,
 } from './schema';
 import { DEFAULT_CAP, cloud, drawBlock, drawTail, lineHeight, measureBlock, tailEnd, wrap, type Block } from './text';
@@ -215,6 +216,8 @@ function drawElement(ctx: PanelCtx, el: Exclude<ElementParsed, SayEl>, where: st
       return drawChart(ctx, el);
     case 'crowd':
       return drawCrowd(ctx, el);
+    case 'sketch':
+      return drawSketch(ctx, el);
   }
   void where;
 }
@@ -278,8 +281,16 @@ function drawTextEl(ctx: PanelCtx, el: TextEl): void {
   const m = measureBlock(ctx.font, lines, cap, upper);
   const align = el.align ?? 'center';
   const ax = el.x * ctx.W;
-  const x = align === 'center' ? ax - m.w / 2 : align === 'right' ? ax - m.w : ax;
-  const y = el.y * ctx.H - m.h / 2;
+  let x = align === 'center' ? ax - m.w / 2 : align === 'right' ? ax - m.w : ax;
+  let y = el.y * ctx.H - m.h / 2;
+  // Keep unrotated text inside its panel: a block that spills over an edge is pulled back in, and one that can't
+  // fit is reported so the writer can shorten it.
+  if (!el.rotate) {
+    const inset = el.box ? 6 : 2;
+    if (m.w > ctx.W - 2 * inset || m.h > ctx.H - 2 * inset) ctx.warnings.push(`text "${el.text.slice(0, 24)}…" is bigger than its panel; shorten it, lower size, or widen the panel`);
+    x = Math.max(inset, Math.min(ctx.W - inset - m.w, x));
+    y = Math.max(inset, Math.min(ctx.H - inset - m.h, y));
+  }
   const color = el.color ?? ctx.color;
   const rot = el.rotate ? ` transform="rotate(${fmt(el.rotate)} ${fmt(ax)} ${fmt(el.y * ctx.H)})"` : '';
   if (rot) ctx.ink.raw(`<g${rot}>`);
@@ -359,6 +370,25 @@ function drawShape(ctx: PanelCtx, el: ShapeEl): void {
   if (el.stroke ?? true) ctx.ink.stroke(d, { width: 1.8, color: ctx.color });
 }
 
+function drawSketch(ctx: PanelCtx, el: SketchEl): void {
+  const x0 = el.x * ctx.W;
+  const y0 = el.y * ctx.H;
+  const w = el.w * ctx.W;
+  const h = el.h * ctx.H;
+  const fills = { ink: ctx.color, paper: ctx.paper, gray: ctx.dark ? '#555' : '#ddd' } as const;
+  for (const stroke of el.strokes) {
+    const pts = stroke.points.map(([px, py]) => pt(x0 + px * w, y0 + py * h));
+    const closed = stroke.closed ?? false;
+    const d = (stroke.curve ?? true) ? ctx.pen.curve(pts, 0.4, closed) : ctx.pen.poly(pts, closed, 0.4);
+    const fill = stroke.fill && stroke.fill !== 'none' ? fills[stroke.fill] : null;
+    if (fill) ctx.ink.fill(d, fill);
+    ctx.ink.stroke(d, { width: stroke.width ?? 1.8, color: ctx.color });
+  }
+  // Speech steps off a sketch the way it does off a screen, and can come from it.
+  ctx.props.push({ x0, y0, x1: x0 + w, y1: y0 + h, kind: 'sketch' });
+  if (el.id) ctx.anchors.set(el.id, { x: x0 + w / 2, y: y0 + h * 0.2, r: Math.min(w, h) * 0.2 });
+}
+
 // ---------- speech ----------
 
 type Placed = { say: SayEl; block: Block; target: { x: number; y: number; r: number } | null; edge: 'left' | 'right' | 'top' | null };
@@ -391,19 +421,22 @@ function layoutSpeech(ctx: PanelCtx, says: SayEl[], top: number): void {
       const prev = placed[placed.length - 1];
       if (prev && prev.say.who === say.who) x = clampX(leftHalf ? prev.block.x + 8 : prev.block.x + prev.block.w - m.w - 8);
       // Pack upward: below any block it overlaps sideways, but still read after the previous block.
-      y = top;
       const pad = say.style === 'thought' ? 12 : 0;
-      for (const q of placed) {
-        const b = q.block;
-        const qpad = (q.say.style === 'thought' ? 12 : 0) + pad;
-        const overlaps = x < b.x + b.w + 8 + qpad && x + m.w > b.x - 8 - qpad;
-        if (overlaps) y = Math.max(y, b.y + b.h + 9 + qpad);
-      }
-      if (prev) {
-        const pb = prev.block;
-        const leftOfPrev = x + m.w <= pb.x + pb.w * 0.5;
-        y = Math.max(y, pb.y + lineHeight(cap) * (leftOfPrev ? Math.max(1, pb.lines.length) : 0.9));
-      }
+      const packY = (bx: number): number => {
+        let py = top;
+        for (const q of placed) {
+          const b = q.block;
+          const qpad = (q.say.style === 'thought' ? 12 : 0) + pad;
+          if (bx < b.x + b.w + 8 + qpad && bx + m.w > b.x - 8 - qpad) py = Math.max(py, b.y + b.h + 9 + qpad);
+        }
+        if (prev) {
+          const pb = prev.block;
+          const leftOfPrev = bx + m.w <= pb.x + pb.w * 0.5;
+          py = Math.max(py, pb.y + lineHeight(cap) * (leftOfPrev ? Math.max(1, pb.lines.length) : 0.9));
+        }
+        return py;
+      };
+      y = packY(x);
       void cursor;
       // Step around tails of earlier blocks that pass through this band.
       for (const t of tails) {
@@ -426,13 +459,20 @@ function layoutSpeech(ctx: PanelCtx, says: SayEl[], top: number): void {
         if (!hit) continue;
         const toLeft = clampX(b.x0 - 6 - m.w);
         const toRight = clampX(b.x1 + 6);
-        if (toLeft + m.w <= b.x0 - 3) x = toLeft;
-        else if (toRight >= b.x1 + 3) x = toRight;
+        const fitsLeft = toLeft + m.w <= b.x0 - 3;
+        const fitsRight = toRight >= b.x1 + 3;
+        // Step to the speaker's side of the prop first, so the tail doesn't cross the panel.
+        const speakerRight = hx >= (b.x0 + b.x1) / 2;
+        if (fitsRight && (speakerRight || !fitsLeft)) x = toRight;
+        else if (fitsLeft) x = toLeft;
       }
+      // A sideways step can land on an earlier block: settle below it again.
+      y = Math.max(y, packY(x));
       if (target && y + m.h > target.y - target.r - 6) ctx.warnings.push(`say "${say.text.slice(0, 24)}…": text runs down past ${say.who}'s head; shorten it, widen the panel, or make the row taller`);
       for (const b of ctx.props) {
         if (x < b.x1 && x + m.w > b.x0 && y < b.y1 && y + m.h > b.y0) ctx.warnings.push(`say "${say.text.slice(0, 24)}…": text sits on top of a ${b.kind}; move the prop or the text`);
       }
+      if (y + m.h > ctx.H - PAD) ctx.warnings.push(`say "${say.text.slice(0, 24)}…": text runs off the bottom of the panel; shorten it, widen the panel, or make the row taller`);
     }
     const block: Block = { x, y, w: m.w, h: m.h, lines, cap, align: say.align ?? 'left', upper };
     placed.push({ say, block, target, edge });

@@ -1,7 +1,7 @@
 // Server-side drawing: the font loaded once, SVG for any spec, PNG through resvg, and a small cache so a popular
 // comic is drawn once.
 
-import { comicSchema, encodePng, lettering, renderComic, type Comic, type Lettering, type Rendered } from '@app/comic'
+import { comicSchema, encodePng, lettering, renderComic, rowBoxes, type Comic, type Lettering, type Rendered } from '@app/comic'
 import { Resvg } from '@resvg/resvg-js'
 import { existsSync, readFileSync } from 'node:fs'
 import * as path from 'node:path'
@@ -29,11 +29,50 @@ export function toPng(svg: string, width: number, scale = 1): Buffer {
   return encodePng(img.width, img.height, img.pixels)
 }
 
-/** A 1200×630 link-preview card: one row of a comic, drawn at card height, cropped from the left. */
-export function cardPng(spec: Comic, row: number): Buffer {
-  const r = renderComic(spec, comicFont(), { rows: [row] })
-  const img = new Resvg(r.svg, { fitTo: { mode: 'height', value: 630 }, background: '#ffffff' }).render()
-  return encodePng(img.width, img.height, img.pixels, { x: Math.min(4, Math.max(0, img.width - 1200)), y: 0, w: 1200, h: 630 })
+/** The rows a preview shows: the first, then more while the total stays under maxH (or the one row asked for). */
+export function previewRows(spec: Comic, maxH = 420, only?: number): number[] {
+  if (only !== undefined) return [only]
+  const boxes = rowBoxes(spec)
+  const rows: number[] = []
+  let h = 0
+  boxes.forEach((b, i) => {
+    if (rows.length === i && (i === 0 || h + b.h <= maxH)) {
+      rows.push(i)
+      h += b.h + 12
+    }
+  })
+  return rows
+}
+
+export const THUMB_H = 440
+
+/** A gallery card's picture: 740×440, rows from `from` until the card is full (the last one cut). */
+export function thumbPng(spec: Comic, from = 0): Buffer {
+  const boxes = rowBoxes(spec)
+  const top = boxes[from]?.y ?? 0
+  const rows = boxes.flatMap((b, i) => (i === from || (i > from && b.y - top < THUMB_H) ? [i] : []))
+  const r = renderComic(spec, comicFont(), { rows })
+  const img = new Resvg(r.svg, { fitTo: { mode: 'width', value: r.width }, background: '#ffffff' }).render()
+  const out = new Uint8Array(img.width * THUMB_H * 4).fill(255)
+  out.set(img.pixels.subarray(0, Math.min(img.height, THUMB_H) * img.width * 4))
+  return encodePng(img.width, THUMB_H, out)
+}
+
+/** A 1200×630 link-preview card: the comic's top rows, as large as fit, centred on white. */
+export function cardPng(spec: Comic, only?: number): Buffer {
+  const W = 1200
+  const H = 630
+  const r = renderComic(spec, comicFont(), { rows: previewRows(spec, 420, only) })
+  const k = Math.min(W / r.width, H / r.height)
+  const img = new Resvg(r.svg, { fitTo: { mode: 'width', value: Math.max(1, Math.floor(r.width * k)) }, background: '#ffffff' }).render()
+  const out = new Uint8Array(W * H * 4).fill(255)
+  const ox = Math.floor((W - img.width) / 2)
+  const oy = Math.floor((H - img.height) / 2)
+  for (let y = 0; y < Math.min(img.height, H); y++) {
+    const from = y * img.width * 4
+    out.set(img.pixels.subarray(from, from + Math.min(img.width, W) * 4), ((y + oy) * W + ox) * 4)
+  }
+  return encodePng(W, H, out)
 }
 
 type Entry = { svg: string; width: number; height: number; png: Map<number, Buffer> }

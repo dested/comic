@@ -45,7 +45,7 @@ export default function Page() {
       ]}
       sources={[W("packages/comic/src"), W("packages/comic/story/ceiling.ts"), W("plans/artifacts/how-the-engine-draws.renders.ts")]}
     >
-      <DocSection id="dsl" title="The DSL is rows, panels and nine kinds of element" toc="The DSL">
+      <DocSection id="dsl" title="The DSL is rows, panels and ten kinds of element" toc="The DSL">
         <p>
           The whole language is one zod schema (<code>src/schema.ts</code>). The comic is 740px wide; each row has a height and one to five panels; each
           panel has a relative width, a background and a list of elements. Positions are fractions of the panel (0 to 1), so nobody does pixel math. The same
@@ -65,6 +65,7 @@ export default function Page() {
             ["shape", "A rect, circle or hand-drawn blob, filled or not"],
             ["chart", "Line or bar charts with log scales, ticks and arrow notes, in the xkcd style"],
             ["crowd", "Dozens or hundreds of small people, posed at random, drawn back to front"],
+            ["sketch", "Freehand strokes in a box, for anything no prop draws: a dragon, a duck, a rocket"],
           ]}
         />
         <p>Here is a two-panel comic, the whole of it, and what the engine draws from it:</p>
@@ -245,15 +246,13 @@ const hip = pt(0, -Math.max(reach(pose.legF), reach(pose.legB), 4));`}</DocCode>
           <DocCode title="kite.json">{CUSTOM_JSON}</DocCode>
         </Details>
         <p>
-          The limit today: the model can only use levels 1 and 2. It writes JSON, never code, so if someone asks for a dragon it has to build one out of lines
-          and blobs, and a long list of points is where models get sloppy. Ceiling never hit this, because I wrote a prop whenever the story needed a new
-          thing (the pony, the magic box, the cracked ceiling).
+          Models write JSON, never code, so for a thing no prop draws they get a <code>sketch</code>: a few strokes inside a box, points as fractions of the
+          box, open or closed, filled with ink, paper or gray, run through the same pen. A sketch can speak if it has an id, and speech steps around it like a
+          screen. Opus drew the dragon in the seed comic "Hoard" this way. Here is a duck:
         </p>
-        <Callout tone="brand" title="What I'd add: a sketch element">
-          A <code>sketch</code> element would take a few strokes in the panel's own coordinates (each a short list of points, open or closed, filled or not)
-          and run them through the same pen. The model could draw a dragon, a rocket or a cat without a new prop, and it would still wobble like everything
-          else. The render warnings would catch the obvious mistakes, like a sketch drawn on top of someone's head.
-        </Callout>
+        <DocFigure>
+          <Svg svg={R.sketch.svg} className="[&>svg]:w-full" />
+        </DocFigure>
       </DocSection>
 
       <DocSection id="files" title="Where everything lives" toc="Files">

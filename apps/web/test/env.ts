@@ -10,6 +10,7 @@ import { TEST_ADMIN_EMAIL } from './people'
 export { TEST_ADMIN_EMAIL } from './people'
 
 export const TEST_AUTH_URL = 'http://localhost:6248'
+export const TEST_ADMIN_TOKEN = 'test-admin-token-not-a-secret'
 
 /** Removes every key the root .env defines (and DATABASE_URL, DRYDOCK_COMMIT) from process.env. */
 export function scrubEnv(): void {
@@ -29,6 +30,8 @@ export function testEnv(databaseUrl: string, authUrl = TEST_AUTH_URL): Record<st
     SIGNUP_ALLOWLIST: '',
     // Tests never spend a model call: the fake writer returns a canned comic.
     COMIC_WRITER: 'fake',
+    ADMIN_TOKEN: TEST_ADMIN_TOKEN,
+    IP_SALT: 'test-salt',
   }
 }
 

@@ -12,7 +12,7 @@ import {
 } from 'react-router'
 import { env } from '../server/env'
 import { appRouter } from '../server/router'
-import { contextFor } from '../server/trpc'
+import { contextFor, cookieValue, VISITOR_COOKIE } from '../server/trpc'
 import App from './App'
 import { serializeSsrState } from './lib/ssr-state'
 import { routes } from './app/routes'
@@ -32,7 +32,7 @@ export async function render(req: express.Request): Promise<{
 
   const trpcServer = createTRPCOptionsProxy({
     router: appRouter,
-    ctx: contextFor(),
+    ctx: contextFor({ ip: req.ip, visitor: cookieValue(req.headers.cookie, VISITOR_COOKIE) }),
     queryClient,
   })
 

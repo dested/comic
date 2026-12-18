@@ -107,7 +107,7 @@ export function comicSystemPrompt(): string {
   - desk: crt | monitor | laptop | none seats a type/sit pose at a desk with a chair and that computer (the desk sits on the facing side). For someone at a computer this is the way: { pose: "type", desk: "monitor", x: 0.28, facing: "right" }.
   - lift raises them in px (standing on a ladder, jumping). scale 0.6 is a child; 0.2–0.4 for distant people.
 - say: { type, who, text, style?, width? (max line width px), at? ([x,y] to pin the block's top-left), keepCase? }
-- text: { type, x, y, text, size? (cap height px, default 9), align?, width? (wrap px), rotate?, box? }
+- text: { type, x, y, text, size? (cap height px, default 9), align?, width? (wrap px), rotate?, box? } x, y is the CENTRE of the block (align: 'left' makes x its left edge). Text is kept inside its panel; keep a sign or document short enough to fit.
 - label: { type, x, y, text, to: [x,y] } a word with a line pointing at something.
 - prop: { type, kind, id?, x, y? (its floor/bottom, default 0.93), w?, h? (fractions, for screens/boards/frames), scale?, facing?, text?, lines?, value?, variant?, color?, size? }
   - kinds: ${PROPS.join(', ')}
@@ -115,6 +115,7 @@ export function comicSystemPrompt(): string {
   - desk takes variant crt|monitor|laptop|none. ceiling takes variant solid|cracked|gone and draws across the whole panel at y. wall-grid is a GitHub contribution graph. magic-box is a glowing box (value = glow). fireworks/stars/skyline/hill/ground/cloud/sun/moon for scenery; clock value = hour (14.5 = 2:30).
 - line: { type, points: [[x,y],...], curve?, dashed?, arrow?, width? } motion lines, arrows, leashes, cables.
 - shape: { type, shape: rect|circle|blob, x, y, w, h, fill? }
+- sketch: { type, id?, x, y, w, h, strokes: [{ points: [[x,y],...], closed?, curve?, fill?: none|ink|paper|gray, width? }] } draws anything the props don't have (a dragon, a rocket, a cat, a rubber duck) as a few strokes in your own hand. x, y, w, h place the box in the panel; points are 0..1 inside the box. Keep it simple, the way xkcd draws: an outline, a couple of details, 3 to 12 strokes. Give it an id to make it speak (who: its id). Draw the main outline first; fill: "paper" on an outline hides what's behind it.
 - chart: { type, kind: line|bar, x, y, w, h, title?, xLabel?, yLabel?, log?, series: [{ label?, points: [[x,y],...], dashed? }], bars?: [[label, value],...], xTicks?, yTicks?, xRange?, yRange?, notes?: [{ x, y, text, dx?, dy? }] } in data units; notes are arrows to the funny part. Charts are a classic xkcd move: use one when the joke is a trend.
 - crowd: { type, x, y, w, h, count, scale?, poses?, hold?, facing?: left|right|mixed } many small people.
 

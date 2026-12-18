@@ -24,6 +24,13 @@ export function runs(text: string): Run[] {
 
 export const plain = (text: string): string => text.replace(/\*/g, '');
 
+/** Stand-ins for characters xkcd-script lacks. */
+export const SUBSTITUTES: Record<string, string> = {
+  '·': '-', '•': '-', '∙': '-', '…': '...', '▲': '^', '△': '^', '▼': 'v', '▽': 'v', '°': 'o', '€': 'EUR', '£': 'GBP', '¥': 'JPY',
+  '©': '(c)', '®': '(R)', '™': '(TM)', '✓': 'v', '✔': 'v', '✗': 'x', '✘': 'x', '★': '*', '☆': '*', '♥': '<3', '½': '1/2',
+  '¼': '1/4', '¾': '3/4', '²': '^2', '³': '^3', 'µ': 'u', '≡': '=', '⌘': 'Cmd', '⏎': 'Enter', '\u00a0': ' ',
+};
+
 export type Drawn = { d: string; emph: string };
 
 export type Lettering = {
@@ -79,7 +86,9 @@ export function lettering(bytes: ArrayBuffer): Lettering {
   };
   const advance = (g: Glyph, size: number): number => ((g.advanceWidth ?? upm * 0.5) * size) / upm;
   const capHeight = (size: number): number => (capUnits * size) / upm;
-  const prep = (s: string, upper: boolean): string => (upper ? s.toUpperCase() : s).replace(/[‘’]/g, "'");
+  // Characters the hand-lettered font doesn't have, written the way a person would letter them instead of a "?".
+  const prep = (s: string, upper: boolean): string =>
+    (upper ? s.toUpperCase() : s).replace(/[‘’]/g, "'").replace(/[^\n]/g, (ch) => (font.hasChar(ch) ? ch : (SUBSTITUTES[ch] ?? ch)));
 
   const measureRun = (s: string, size: number, emph: boolean): number => {
     let w = 0;

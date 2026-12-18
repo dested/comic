@@ -1,0 +1,342 @@
+{
+ "slug": "duck-fees",
+ "prompt": "Rubber duck debugging, but the duck has started billing consulting fees",
+ "model": "opus",
+ "rounds": 0,
+ "warnings": [],
+ "usd": 0.057,
+ "spec": {
+  "title": "Rubber Duck Consulting",
+  "alt": "He tried a cheaper duck from the dollar store, but every session ended with it suggesting a rewrite in Rust.",
+  "rows": [
+   {
+    "h": 200,
+    "panels": [
+     {
+      "w": 1.3,
+      "elements": [
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.25,
+        "facing": "right",
+        "pose": "type",
+        "look": {
+         "hair": "messy"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "sketch",
+        "id": "duck",
+        "x": 0.66,
+        "y": 0.5,
+        "w": 0.1,
+        "h": 0.12,
+        "strokes": [
+         {
+          "points": [
+           [
+            0.1,
+            0.6
+           ],
+           [
+            0.3,
+            0.45
+           ],
+           [
+            0.7,
+            0.5
+           ],
+           [
+            0.95,
+            0.4
+           ],
+           [
+            0.9,
+            0.75
+           ],
+           [
+            0.6,
+            0.95
+           ],
+           [
+            0.2,
+            0.9
+           ]
+          ],
+          "closed": true,
+          "fill": "paper"
+         },
+         {
+          "points": [
+           [
+            0.15,
+            0.3
+           ],
+           [
+            0.3,
+            0.1
+           ],
+           [
+            0.45,
+            0.3
+           ],
+           [
+            0.3,
+            0.48
+           ]
+          ],
+          "closed": true,
+          "fill": "paper"
+         },
+         {
+          "points": [
+           [
+            0.15,
+            0.27
+           ],
+           [
+            0,
+            0.33
+           ],
+           [
+            0.15,
+            0.37
+           ]
+          ],
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.26,
+            0.25
+           ],
+           [
+            0.28,
+            0.26
+           ]
+          ],
+          "width": 2.5
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "So the loop runs from zero to length, and... oh. Off by one. Thanks, duck."
+       }
+      ]
+     },
+     {
+      "elements": [
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.3,
+        "facing": "right",
+        "pose": "hold",
+        "look": {
+         "hair": "messy"
+        },
+        "hold": "paper",
+        "holdText": "INVOICE"
+       },
+       {
+        "type": "text",
+        "x": 0.5,
+        "y": 0.2,
+        "text": "*slide*",
+        "size": 8,
+        "align": "center"
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "What's this?"
+       }
+      ]
+     },
+     {
+      "w": 1.3,
+      "elements": [
+       {
+        "type": "text",
+        "x": 0.08,
+        "y": 0.1,
+        "text": "R. DUCK CONSULTING LLC\n\nActive listening, 0.4 hr ..... $140\nStrategic silence ..... $210\nNot asking \"is it plugged in\" ..... $95\nAfter-hours rate (2:14 AM) ..... $300\n\nTOTAL DUE: $745\nNet 30. Bread not accepted.",
+        "size": 8,
+        "width": 200,
+        "box": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": 200,
+    "panels": [
+     {
+      "w": 1.2,
+      "elements": [
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.28,
+        "facing": "right",
+        "pose": "hold",
+        "look": {
+         "hair": "messy"
+        },
+        "hold": "paper",
+        "holdText": "$745"
+       },
+       {
+        "type": "sketch",
+        "id": "duck",
+        "x": 0.7,
+        "y": 0.78,
+        "w": 0.1,
+        "h": 0.12,
+        "strokes": [
+         {
+          "points": [
+           [
+            0.1,
+            0.6
+           ],
+           [
+            0.3,
+            0.45
+           ],
+           [
+            0.7,
+            0.5
+           ],
+           [
+            0.95,
+            0.4
+           ],
+           [
+            0.9,
+            0.75
+           ],
+           [
+            0.6,
+            0.95
+           ],
+           [
+            0.2,
+            0.9
+           ]
+          ],
+          "closed": true,
+          "fill": "paper"
+         },
+         {
+          "points": [
+           [
+            0.15,
+            0.3
+           ],
+           [
+            0.3,
+            0.1
+           ],
+           [
+            0.45,
+            0.3
+           ],
+           [
+            0.3,
+            0.48
+           ]
+          ],
+          "closed": true,
+          "fill": "paper"
+         },
+         {
+          "points": [
+           [
+            0.15,
+            0.27
+           ],
+           [
+            0,
+            0.33
+           ],
+           [
+            0.15,
+            0.37
+           ]
+          ],
+          "curve": false
+         },
+         {
+          "points": [
+           [
+            0.26,
+            0.25
+           ],
+           [
+            0.28,
+            0.26
+           ]
+          ],
+          "width": 2.5
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "You didn't say a single word."
+       },
+       {
+        "type": "say",
+        "who": "duck",
+        "text": "Silence is billed at the senior rate."
+       }
+      ]
+     },
+     {
+      "w": 1.4,
+      "elements": [
+       {
+        "type": "figure",
+        "id": "dev",
+        "x": 0.28,
+        "facing": "right",
+        "pose": "type",
+        "look": {
+         "hair": "messy"
+        },
+        "desk": "monitor"
+       },
+       {
+        "type": "prop",
+        "kind": "plant",
+        "id": "fern",
+        "x": 0.7,
+        "y": 0.62,
+        "scale": 0.7
+       },
+       {
+        "type": "say",
+        "who": "dev",
+        "text": "Okay, Fern. This function takes a list..."
+       },
+       {
+        "type": "say",
+        "who": "off-right",
+        "text": "Fern's not licensed.",
+        "style": "whisper"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

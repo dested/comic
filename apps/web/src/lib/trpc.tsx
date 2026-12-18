@@ -29,6 +29,8 @@ export function getBrowserClients(): BrowserClients {
   return browserClients
 }
 
+export const ADMIN_TOKEN_KEY = 'ceiling-admin-token'
+
 function createBrowserClients(): BrowserClients {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: 60_000 } },
@@ -38,6 +40,11 @@ function createBrowserClients(): BrowserClients {
       httpBatchLink({
         url: '/api/trpc',
         transformer: superjson,
+        // /admin keeps its token in this browser; every request from it carries the header.
+        headers() {
+          const token = window.localStorage.getItem(ADMIN_TOKEN_KEY)
+          return token ? { 'x-admin-token': token } : {}
+        },
         fetch(url, options) {
           return fetch(url, { ...options, credentials: 'include' })
         },
