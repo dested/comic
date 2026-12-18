@@ -74,3 +74,10 @@ career-book fact sheets in `W:\junk\xkcd\research\` (a.md, b.md, c.md).
   as far as the code shows, the last thing he typed completely by hand. 8:45pm "cleanup, added ui, pretty insane",
   9:07pm "lol claude made it so pretty". (`W:\code\career-book\samples\june-21.md`)
 - Book standing answers: name no family, friends or colleagues; wedding site never; work repos story-only.
+
+## Added 2026-12-17 (later)
+
+- His starting repo (`github.com/dested/sal-starter`): every project begins from it. He still keeps control by picking the
+  stack by hand (TypeScript, React, Tailwind, tRPC, Bun, Postgres + Prisma), "but even that is wavering".
+- "We used to say if I can't review the code, I can't submit it. Now I'm committing in languages I've never even heard of
+  before, because Opus said it was ideal."

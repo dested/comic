@@ -1,0 +1,24 @@
+{
+  "name": "@app/comic",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./fonts/xkcd-script.ttf": "./fonts/xkcd-script.ttf"
+  },
+  "scripts": {
+    "render": "bun scripts/render.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "opentype.js": "2.0.2",
+    "zod": "catalog:"
+  }
+}
