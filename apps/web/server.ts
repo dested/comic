@@ -39,7 +39,9 @@ async function createServer() {
 
   // /c/<id>.svg|png, thumbs, cards, /demo/*.svg: comics drawn on the server (server/comics/images.ts).
   mountComicImages(app)
-  void loadHouseComics().then(resumeQueue)
+  // House comics are in the database before the first request (a fresh deploy's gallery is never half full).
+  await loadHouseComics()
+  void resumeQueue()
 
   app.use(
     '/api/trpc',
