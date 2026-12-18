@@ -1,0 +1,9 @@
+{
+  "slug": "xkcd",
+  "name": "Ceiling",
+  "color": "#111111",
+  "logo": "brand-logo.png",
+  "source": {
+    "logo": "/w/code/xkcd/apps/web/public/icon-512.png"
+  }
+}
