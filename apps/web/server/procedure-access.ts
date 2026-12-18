@@ -4,9 +4,7 @@
 // proves each tag's row against what the builders actually do. Pure, so the
 // table script reads it without an environment.
 export const ACCESS = {
-  public: { 'signed out': true, 'signed in': true, admin: true },
-  user: { 'signed out': false, 'signed in': true, admin: true },
-  admin: { 'signed out': false, 'signed in': false, admin: true },
+  public: { anyone: true },
 } as const satisfies Record<string, Record<string, boolean>>
 
 export type Access = keyof typeof ACCESS

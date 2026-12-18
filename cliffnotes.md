@@ -1,4 +1,4 @@
-# sal-starter — CliffNotes
+# xkcd — CliffNotes
 
 > Living map of the project. Read this before any coding session.
 > Last updated: 2026-11-20. Deep briefing → `CLAUDE.md` · human quickstart → `README.md`.
@@ -11,8 +11,8 @@ An SSR React starter template, a Bun workspace with an optional Expo app (iOS + 
 
 ## Quick Reference
 
-- **Ports:** API **4780** (web + `/api/*`), Metro **4781** (mobile only), desktop renderer **4782** (desktop dev only). Flows take a free port per Playwright worker (no fixed e2e port). All come from `project.json` (`apiPort`, `metroPort`, `desktopPort`); `init` picks a per-name base. Never 3000/3001/5173/5174/8000/8080/4200/5000
-- **Dev:** `bun run dev` (root) → web on http://localhost:4780 (HMR shares the port) + Metro on 4781 if `apps/mobile` exists + the Electron window (renderer on 4782) if `apps/desktop` exists. `bun run dev web|mobile|desktop` for one
+- **Ports:** API **6248** (web + `/api/*`), Metro **6249** (mobile only), desktop renderer **6250** (desktop dev only). Flows take a free port per Playwright worker (no fixed e2e port). All come from `project.json` (`apiPort`, `metroPort`, `desktopPort`); `init` picks a per-name base. Never 3000/3001/5173/5174/8000/8080/4200/5000
+- **Dev:** `bun run dev` (root) → web on http://localhost:6248 (HMR shares the port) + Metro on 6249 if `apps/mobile` exists + the Electron window (renderer on 6250) if `apps/desktop` exists. `bun run dev web|mobile|desktop` for one
 - **New project:** `git clone … <name> && git remote rename origin upstream && bun install && bun run init <name> [flags]` (flags: CLAUDE.md → Start a fork), then (web) `createdb <name>` → `bun run db:migrate` → `bun run dev`, then **the kickoff** (`.claude/skills/kickoff`, `/kickoff`) and **`bun run demo:drop`** before any feature: until `look` is set and the demo is gone, dev shows a "Kickoff pending" ribbon, `bun run test` fails and `bun run build` fails
 - **Look:** ONE theme, no dark mode, no toggle. Values in `packages/tokens/tokens.css` → `bun run tokens` (regenerates `colors.json`) → `bun run brand` → `bun run test`
 - **Brand:** `packages/brand/mark.svg` + `brand.json` → `bun run brand` → app icons, splash, favicon, manifest, desktop .ico (committed; `brand.test.ts` fails while stale)
@@ -23,10 +23,10 @@ An SSR React starter template, a Bun workspace with an optional Expo app (iOS + 
 - **Desktop release:** `bun run release` → `release/win-unpacked/<name>.exe` (`linux-unpacked` when run in WSL; unpacked, no installer)
 - **Entry point:** `apps/web/server.ts` (Express; same file dev + prod) → SSR via `src/entry-server.tsx`; client hydrates via `src/index.tsx`. Mobile: `apps/mobile/src/app/_layout.tsx`
 - **Type-check:** `bun run typecheck` (`tsc --noEmit`, TypeScript 7, root `scripts/` + `recipes/` + every workspace; `strict` + `noUncheckedIndexedAccess`)
-- **Tests (CLAUDE.md → Testing):** `bun run test:rules` (names check + pure `*.rule.test.ts`, no env) · `bun run test:api` (`*.api.test.ts`: web on a fresh clone of `sal_starter_test`, desktop router, trpc-ipc) · `bun run test:flows` (Playwright) · `bun run test` = rules then api · `gate --dirty` / `gate` runs all four on a clean copy and reports (`gate.json`, mode `report`: never blocks a push) · the standard this implements is public: https://github.com/dested/testing-standard
+- **Tests (CLAUDE.md → Testing):** `bun run test:rules` (names check + pure `*.rule.test.ts`, no env) · `bun run test:api` (`*.api.test.ts`: web on a fresh clone of `xkcd_test`, desktop router, trpc-ipc) · `bun run test:flows` (Playwright) · `bun run test` = rules then api · `gate --dirty` / `gate` runs all four on a clean copy and reports (`gate.json`, mode `report`: never blocks a push) · the standard this implements is public: https://github.com/dested/testing-standard
 - **Access table:** `bun run access:table` rewrites `apps/web/server/router.access.md` (who may call each procedure, from the builders' tags); `test:api` fails while it's stale
 - **Build:** `bun run build` → `apps/web/dist/client` + `dist/server`
-- **Flows:** `bun run test:flows` (= `test:e2e`): `bun run build`, then Playwright in two projects, `desktop` 1280×800 and `phone` 390×844 (touch). Each worker runs the production server on a free port against its own clone of `sal_starter_test` (the `.env` `DATABASE_URL` server, `test/env.ts`'s env). Automatic checks on every flow, the every-screen check at the end, committed screenshots per project. `no-overflow.flow.spec.ts` loads every page in its `PAGES` list at 320–1920px and names any element that scrolls the page sideways or sticks out of its box
+- **Flows:** `bun run test:flows` (= `test:e2e`): `bun run build`, then Playwright in two projects, `desktop` 1280×800 and `phone` 390×844 (touch). Each worker runs the production server on a free port against its own clone of `xkcd_test` (the `.env` `DATABASE_URL` server, `test/env.ts`'s env). Automatic checks on every flow, the every-screen check at the end, committed screenshots per project. `no-overflow.flow.spec.ts` loads every page in its `PAGES` list at 320–1920px and names any element that scrolls the page sideways or sticks out of its box
 - **Migrations:** `bun run db:migrate --name <what>` (dev) · `bun run db:migrate:create` (hand-written SQL) · `bun run db:migrate:sql -o <file>` (agent shells, where `migrate dev` refuses; CLAUDE.md → Add a DB table) · `bun run db:deploy` (prod/CI). Never `bunx prisma` (npm latest is the Prisma 8 RC)
 - **First TestFlight / store build:** `bun run --cwd apps/mobile eas:setup` first if `project.json` `easProjectId` is null. Production builds refuse without it (`withUpdatesRequired` in `app.config.ts`, `scripts/eas-ready.ts` before every `build:*`/`submit:*`/`ota:*`)
 - **Ship a mobile fix (OTA):** in `apps/mobile`: `bun run ota:preview --message "…"` → test on a preview build → `bun run ota:promote` (republishes that exact update to production). Hotfix straight to prod: `bun run ota:prod --message "…"`. Check `eas fingerprint:compare --build-id <id>` before the first update to a build. Run `eas` only in `apps/mobile`, never at the root
@@ -371,7 +371,7 @@ Only three names: `*.rule.test.ts` (pure, many cases, silent when wrong), `*.api
 - **WSL mirrored networking drops connects to a closed `127.0.0.1` port** instead of refusing them, so a "is it up?" probe on `localhost` hangs ~2 min (the TCP SYN timeout). The flow server's readiness poll (`e2e/server.ts`) uses `[::1]` for that reason; do the same in any readiness check.
 - **Flow servers send a client address.** better-auth's rate limiter is on in production (sign-in/up: 3 per 10 s per IP), and flows run the production build, so each test's context sends its own `x-forwarded-for` (`e2e/flow.ts`); without it every sign-up after the third 429s.
 - **Flow readiness polls `http://[::1]:<port>/healthz`** (the WSL note above); the worker's clone exists before its server starts, so the DB ping is safe there.
-- **`init` renames every `sal-starter` / `sal_starter` / `Sal Starter` string** in tracked text files, so never compare against the template's name to detect "am I the template". Key off `project.json` `template: true` (init drops it).
+- **`init` renames every `xkcd` / `xkcd` / `Xkcd` string** in tracked text files, so never compare against the template's name to detect "am I the template". Key off `project.json` `template: true` (init drops it).
 - **JSX demo markers must be blocks** (`{/* demo:start */}` … `{/* demo:end */}`): a same-line `{/* demo */}` after an element leaves a stray text node on React Native.
 - **`Stack.Protected` needs `redirectTo`** on SDK 58: the default falls back to the first open group's path, and `(auth)` has no index, so a signed-out launch at `/` landed on "Unmatched Route".
 - **`require<T>()` and `EXPO_PUBLIC_*` typing lives in the committed `apps/mobile/expo-types.d.ts`.** Metro's `expo-env.d.ts` is gitignored and only appears after Metro runs, so a fresh clone or fork typechecked red without it.
@@ -383,7 +383,7 @@ Only three names: `*.rule.test.ts` (pure, many cases, silent when wrong), `*.api
 - **Run `bun run db:generate` after schema edits** (auto-runs on `bun install`).
 - **superjson everywhere** — any new tRPC link needs `transformer: superjson`; SSR state goes through `ssr-state.ts`, never raw `JSON.stringify`. Format Dates deterministically (UTC / fixed `timeZone`) or SSR/hydration markup diverges.
 - **Migrations, never `db push`** — and review generated SQL: Prisma can emit `DROP INDEX` for hand-made expression indexes.
-- **Port** — `PORT` env (default `project.json` apiPort, 4780); Metro = apiPort + 1, desktop renderer + 2, flows a free port per worker; never 3000/3001/5173/5174/8000/8080/4200/5000.
+- **Port** — `PORT` env (default `project.json` apiPort, 6248); Metro = apiPort + 1, desktop renderer + 2, flows a free port per worker; never 3000/3001/5173/5174/8000/8080/4200/5000.
 - **Types** — `strict` + `noUncheckedIndexedAccess`; no `any`, no `as` casts to paper over mismatches; loader context values come from typed `createContext` keys.
 - **Stylesheet is a `<link>` in `index.html`** — never `import` CSS from a component (Vite injects it after the module graph loads → unstyled flash in dev). `@import` new CSS from `app.css`.
 - **One theme, never dark mode** — no `.dark`, `prefers-color-scheme`, toggle, `useColorScheme` or `nativeTheme` anywhere; `dark:` classes compile to nothing. After any `tokens.css` edit run `bun run tokens` (and `bun run brand`) or the tests fail.

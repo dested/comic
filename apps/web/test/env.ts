@@ -9,7 +9,7 @@ import { TEST_ADMIN_EMAIL } from './people'
 
 export { TEST_ADMIN_EMAIL } from './people'
 
-export const TEST_AUTH_URL = 'http://localhost:4780'
+export const TEST_AUTH_URL = 'http://localhost:6248'
 
 /** Removes every key the root .env defines (and DATABASE_URL, DRYDOCK_COMMIT) from process.env. */
 export function scrubEnv(): void {

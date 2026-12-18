@@ -1,8 +1,8 @@
 // demo: the template Post demo's flows; deleted by `bun run demo:drop`.
 import { expect, test, type World } from './flow'
 
-// posts.create is for signed-in people.
-const asWriter = (world: World) => world.signIn('user', 'Demo Writer')
+// No accounts in this project: anyone may post.
+const asWriter = async (_world: World) => {}
 
 test('demo/posts-create · a new post shows in the list, before and after a reload', async ({
   page,

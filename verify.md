@@ -1,4 +1,4 @@
-# sal-starter — Verify
+# xkcd — Verify
 
 > How to check a change. `[cheap]` checks run after every change; `[medium]` ones need the local Postgres or a scratch clone; `[heavy — ask first]` ones need a device, a billed service or a remote machine.
 
@@ -17,7 +17,7 @@ bun run typecheck           # tsc --noEmit: root (scripts/, recipes/) + every wo
 bun run test:rules          # names check, then *.rule.test.ts in every workspace, no environment (ssr-state, loader,
                             # env-schema, access, asset-path, test-DB guard, demo gate, tokens + kickoff, brand,
                             # mobile api-url + OTA hold + app.config universal)
-bun run test:api            # *.api.test.ts: web on a fresh clone of sal_starter_test (builders contract, real-cookie
+bun run test:api            # *.api.test.ts: web on a fresh clone of xkcd_test (builders contract, real-cookie
                             # context, me, posts.*, every procedure tested, access table current), trpc-ipc round
                             # trips, desktop router
 bun run test:flows          # build, then 20 flows × desktop + phone on prod servers (free ports, clones); ~30 s.
@@ -42,11 +42,11 @@ bun run tokens && bun run brand && bun run test   # colors.json and every brand 
 Web boots without a database for pages that don't query:
 
 ```bash
-bun run dev web             # → http://localhost:4780
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4780/                       # 200
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4780/api/auth/get-session   # 200
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4780/manifest.webmanifest   # 200
-curl -s http://localhost:4780/ | grep -o '<meta name="\(color-scheme\|theme-color\)"[^>]*>'  # look.scheme + colors.background
+bun run dev web             # → http://localhost:6248
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:6248/                       # 200
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:6248/api/auth/get-session   # 200
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:6248/manifest.webmanifest   # 200
+curl -s http://localhost:6248/ | grep -o '<meta name="\(color-scheme\|theme-color\)"[^>]*>'  # look.scheme + colors.background
 ```
 
 The look (after the kickoff): `bx` screenshots of `/`, `/sign-in` and the signed-in page at desktop width and 390px. No "Kickoff pending" ribbon, no neutral placeholder left, no template demo bar.
@@ -70,15 +70,15 @@ In the introspect output: `ios.bundleIdentifier` and `android.package` end in `.
 With `bun run dev` running (API + Metro):
 
 ```bash
-curl -s http://localhost:4781/status            # packager-status:running
-curl -s -H "expo-platform: ios" http://localhost:4781/ -o /dev/null -w "%{http_code}\n"   # 200 manifest
+curl -s http://localhost:6249/status            # packager-status:running
+curl -s -H "expo-platform: ios" http://localhost:6249/ -o /dev/null -w "%{http_code}\n"   # 200 manifest
 ```
 
 ## Desktop `[cheap]`
 
 ```bash
 bun run --cwd apps/desktop build     # out/main, out/preload/index.cjs (~1 KB), out/renderer
-bun run dev desktop                  # renderer on 4782 + the window (brand icon); ping, echo and ticking subscription all work
+bun run dev desktop                  # renderer on 6250 + the window (brand icon); ping, echo and ticking subscription all work
 bun run release                      # release/win-unpacked/<name>.exe launches and shows the same (linux-unpacked in WSL)
 ```
 
@@ -97,7 +97,7 @@ bun run test                    # the recipe's own *.api.test.ts (jobs runs on t
 
 ## Fork recipes `[medium]`
 
-Never in the template itself. Each in a fresh scratch clone: `git clone /w/code/sal-starter <dir> && cd <dir> && git remote rename origin upstream && bun install`. Subagents can't run `git clone` (the agent-guard hook blocks it), so the lead runs these.
+Never in the template itself. Each in a fresh scratch clone: `git clone /w/code/xkcd <dir> && cd <dir> && git remote rename origin upstream && bun install`. Subagents can't run `git clone` (the agent-guard hook blocks it), so the lead runs these.
 
 - **Web-only:** `bun run init demo-web` → commit "init: web-only", no `apps/mobile`, no `upgrade:expo` script, `bun.lock` without `expo` entries, `project.json` without `template`, `look: null`. typecheck green; `bun run build` FAILS ("The template Post demo is still here…"); `bun run test` fails on the demo test and the kickoff test only.
 - **Demo gate and drop:** in that fork `bun run demo:drop --check` exits 1; `bun run demo:drop` deletes the demo files (its API tests too), strips the markers, writes `apps/web/prisma/migrations/<ts>_drop_post_demo/migration.sql`, regenerates `server/router.access.md` (only `me`) and prints the next steps. Then `bun run db:deploy`, typecheck, build, `test:rules` green apart from the kickoff test, `test:api` and `test:flows` green against a fresh `<name>_test` template the harness creates (the first run creates it in global-setup before any worker starts). `gate.json` says `"mode": "report"`.
@@ -110,12 +110,12 @@ Never in the template itself. Each in a fresh scratch clone: `git clone /w/code/
 
 ## Flows and API, by hand `[medium]`
 
-Need the root `.env` `DATABASE_URL` to reach Postgres; the tests use the same server with the template `sal_starter_test` (created and migrated on first run) and clones of it (`sal_starter_test_p<pid>` per API test process and per flow worker, `_p<pid>_t<n>` for an `emptyDatabase` flow, all dropped at the end). Under gate: `GATE=1 DATABASE_URL=<a fresh, migrated, empty db> bun run test:api` simulates it. A run takes seconds.
+Need the root `.env` `DATABASE_URL` to reach Postgres; the tests use the same server with the template `xkcd_test` (created and migrated on first run) and clones of it (`xkcd_test_p<pid>` per API test process and per flow worker, `_p<pid>_t<n>` for an `emptyDatabase` flow, all dropped at the end). Under gate: `GATE=1 DATABASE_URL=<a fresh, migrated, empty db> bun run test:api` simulates it. A run takes seconds.
 
 ```bash
 bun run test:flows          # build + every flow at both widths; ends with "coverage: every screen walked in desktop and phone (…)"
 cd apps/web && bunx playwright test auth.flow.spec.ts   # one file on the existing build (coverage says "partial run")
-curl -s http://localhost:4780/healthz          # {"status":"ok","uptime":…,"commit":null} with bun run dev up (commit = DRYDOCK_COMMIT when deployed)
+curl -s http://localhost:6248/healthz          # {"status":"ok","uptime":…,"commit":null} with bun run dev up (commit = DRYDOCK_COMMIT when deployed)
 ```
 
 Screenshot diffs after an intentional UI change: `bun run test:flows:update`, then review and commit the PNGs (`apps/web/e2e/__screenshots__/{desktop,phone}/`). A failing flow's trace and the server's output are in `bunx playwright show-report` (run in `apps/web`).

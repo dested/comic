@@ -1,20 +1,18 @@
-import { initTRPC, TRPCError } from '@trpc/server'
+import { initTRPC } from '@trpc/server'
 import type { CreateExpressContextOptions } from '@trpc/server/adapters/express'
 import type { IncomingHttpHeaders } from 'node:http'
 import superjson from 'superjson'
-import { isAdminEmail } from './access'
-import { auth, type Session } from './auth'
-import { env } from './env'
 import type { Access } from './procedure-access'
 
-export type Context = { session: Session | null; isAdmin: boolean }
+// No accounts in this project (init --no-auth): procedures get an empty context.
+export type Context = Record<string, never>
 
-/** The context for a session, wherever it came from (HTTP here, the SSR proxy in entry-server). */
-export function contextFor(session: Session | null): Context {
-  return { session, isAdmin: isAdminEmail(session?.user.email, env.ADMIN_EMAILS) }
+/** The context for every caller (HTTP here, the SSR proxy in entry-server). */
+export function contextFor(): Context {
+  return {}
 }
 
-/** Node's header object as a Fetch `Headers` (what better-auth reads). */
+/** Node's header object as a Fetch `Headers`. */
 export function toHeaders(raw: IncomingHttpHeaders): Headers {
   const headers = new Headers()
   for (const [key, value] of Object.entries(raw)) {
@@ -29,8 +27,8 @@ export function toHeaders(raw: IncomingHttpHeaders): Headers {
 }
 
 /** The context for a request's headers: any adapter (Express here, a WebSocket upgrade) ends up here. */
-export async function contextFromHeaders(headers: Headers): Promise<Context> {
-  return contextFor(await auth.api.getSession({ headers }))
+export async function contextFromHeaders(_headers: Headers): Promise<Context> {
+  return contextFor()
 }
 
 export function createContext({ req }: CreateExpressContextOptions): Promise<Context> {
@@ -47,17 +45,3 @@ const t = initTRPC.context<Context>().meta<Meta>().create({ transformer: superjs
 
 export const router = t.router
 export const publicProcedure = t.procedure.meta({ access: 'public' })
-export const protectedProcedure = t.procedure.meta({ access: 'user' }).use(({ ctx, next }) => {
-  if (!ctx.session) {
-    throw new TRPCError({ code: 'UNAUTHORIZED' })
-  }
-  return next({ ctx: { ...ctx, session: ctx.session } })
-})
-
-/** A session whose email is in ADMIN_EMAILS. Signed out is UNAUTHORIZED; anyone else FORBIDDEN. */
-export const adminProcedure = protectedProcedure.meta({ access: 'admin' }).use(({ ctx, next }) => {
-  if (!ctx.isAdmin) {
-    throw new TRPCError({ code: 'FORBIDDEN' })
-  }
-  return next()
-})

@@ -1,12 +1,10 @@
 import { createExpressMiddleware } from '@trpc/server/adapters/express'
-import { toNodeHandler } from 'better-auth/node'
 import express from 'express'
 import * as fs from 'node:fs'
 import * as http from 'node:http'
 import * as path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isAssetPath } from './server/asset-path'
-import { auth } from './server/auth'
 import { env } from './server/env'
 import { healthz } from './server/health'
 import { formatError, log, requestLogger, startupBanner } from './server/logger'
@@ -31,10 +29,6 @@ async function createServer() {
 
   // Pings the DB and reports the deployed commit (server/health.ts).
   app.get('/healthz', healthz())
-
-  // better-auth handler — mounted BEFORE express.json() (better-auth reads
-  // the raw body itself).
-  app.all('/api/auth/*splat', toNodeHandler(auth))
 
   app.use(
     '/api/trpc',
@@ -141,7 +135,7 @@ async function createServer() {
       port: PORT,
       isProd,
       databaseUrl: env.DATABASE_URL,
-      routes: ['/', '/sign-in', '/sign-up', '/dashboard', '/healthz', '/api/trpc', '/api/auth'],
+      routes: ['/', '/dashboard', '/healthz', '/api/trpc'],
     })
   })
 }

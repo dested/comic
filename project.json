@@ -1,20 +1,18 @@
 {
-  "name": "sal-starter",
-  "displayName": "Sal Starter",
-  "scheme": "salstarter",
-  "bundleId": "com.dested.salstarter",
-  "appId": "com.dested.salstarter",
-  "surfaces": ["web", "mobile", "desktop"],
-  "apiPort": 4780,
-  "metroPort": 4781,
-  "desktopPort": 4782,
-  "db": "sal_starter",
+  "name": "xkcd",
+  "displayName": "Xkcd",
+  "scheme": "xkcd",
+  "bundleId": "com.dested.xkcd",
+  "appId": "com.dested.xkcd",
+  "surfaces": [
+    "web"
+  ],
+  "apiPort": 6248,
+  "metroPort": 6249,
+  "desktopPort": 6250,
+  "db": "xkcd",
   "easProjectId": null,
   "easOwner": "quickgame",
   "appleTeamId": null,
-  "template": true,
-  "look": {
-    "scheme": "light",
-    "direction": "template placeholder: init resets this to null, the kickoff sets the real look"
-  }
+  "look": null
 }

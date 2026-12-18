@@ -1,6 +1,6 @@
 {
-  "name": "Sal Starter",
-  "short_name": "Sal Starter",
+  "name": "Xkcd",
+  "short_name": "Xkcd",
   "start_url": "/",
   "display": "standalone",
   "theme_color": "#ffffff",

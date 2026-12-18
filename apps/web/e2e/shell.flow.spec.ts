@@ -29,10 +29,9 @@ test('shell/not-found-asset · an asset-looking path 404s without the app', asyn
   expect(await res.text()).toBe('Not found')
 })
 
-test('shell/dashboard · the nav link opens the dashboard', async ({ page, world }) => {
-  // Check: the dashboard's heading is the signed-in person's name.
-  const person = await world.signIn('user', 'Nav Walker')
+test('shell/dashboard · the nav link opens the dashboard', async ({ page }) => {
+  // Check: the dashboard opens, public (no accounts in this project).
   await page.goto('/')
   await page.getByRole('navigation').getByRole('link', { name: 'Dashboard' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: person.name })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
 })
