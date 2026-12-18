@@ -2,6 +2,8 @@
 
 > Terse, newest-first log: what was asked → what was done. One entry per finished task.
 
+## 2026-12-17 — Explainer page: how the comic engine draws (plans/artifacts/how-the-engine-draws.html)
+
 ## 2026-12-18 — "Ceiling" comic, the engine that draws it, and the prompt→comic generator
 
 Asked: an xkcd-style long comic of Sal's story (2006 → Opus 5.5), drawn by code, plus a generator anyone can prompt. Did: `packages/comic` engine (spec → SVG/PNG, warnings), `story/ceiling.ts` (~100 panels, 740×7550, 0 warnings), kickoff look "Ink" (tokens, xkcd lettering, square 2px borders, mark), demo dropped, `Comic` table, `server/comics/*` (claude -p writer on the subscription, queue with render-warning fix rounds, images, card), pages `/`, `/make`, `/c/:id`, 13 API tests and comic flows (20 flows green at both widths). Open: how the deployed generator calls a model.
