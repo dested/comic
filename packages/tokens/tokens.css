@@ -13,35 +13,33 @@
 
 :root {
   color-scheme: light;
-  /* The surface rule: corner radius and the card's elevation (`shadow-card`). */
-  --radius: 0.625rem;
-  --card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  /* Font stacks (web + desktop map them to font-sans / font-display / font-mono
-   * in app.css; mobile loads its fonts with expo-font). */
-  --font-body: ui-sans-serif, system-ui, sans-serif;
-  --font-heading: ui-sans-serif, system-ui, sans-serif;
+  /* Ink: square corners and no elevation. A panel is a 2px black border, like the comic's. */
+  --radius: 0rem;
+  --card-shadow: none;
+  --font-body: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'xkcd Script', 'Comic Neue', ui-sans-serif, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, monospace;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.13 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.13 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.627 0.17 149.2);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.769 0.165 70.1);
-  --warning-foreground: oklch(0.205 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.13 0 0);
+  --primary: oklch(0.13 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0 0);
+  --secondary-foreground: oklch(0.13 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --accent: oklch(0.93 0 0);
+  --accent-foreground: oklch(0.13 0 0);
+  --destructive: oklch(0.52 0.19 27);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.55 0.13 150);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.72 0.15 75);
+  --warning-foreground: oklch(0.13 0 0);
+  --border: oklch(0.13 0 0);
+  --input: oklch(0.13 0 0);
+  --ring: oklch(0.13 0 0);
 }

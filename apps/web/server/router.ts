@@ -1,8 +1,8 @@
+import { comicsRouter } from './comics/router'
 import { router } from './trpc'
-import { demoRouter } from './demo' // demo
 
 export const appRouter = router({
-  posts: demoRouter, // demo
+  comics: comicsRouter,
 })
 
 export type AppRouter = typeof appRouter

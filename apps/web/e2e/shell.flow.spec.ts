@@ -1,11 +1,15 @@
 import project from '../../../project.json' with { type: 'json' }
 import { expect, test } from './flow'
 
-test('shell/home · the home page shows the product name', async ({ page }) => {
-  // Check: the home page's heading is the product's name.
+test('shell/home · the home page is the comic, drawn, with its hover text', async ({ page }) => {
+  // Check: the comic's title heads the page and the comic image has loaded.
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: project.displayName })).toBeVisible()
-  await expect(page).toHaveScreenshot('home.png', { fullPage: true })
+  const comic = page.locator('figure img').first()
+  await expect(comic).toBeVisible()
+  await expect.poll(() => comic.evaluate((el) => (el instanceof HTMLImageElement ? el.naturalWidth : 0))).toBeGreaterThan(0)
+  await expect(comic).toHaveAttribute('title', /TypeScript/)
+  await expect(page).toHaveScreenshot('home.png')
 })
 
 test('shell/not-found · an unknown page shows the 404 screen with a 404 status', async ({
@@ -27,11 +31,4 @@ test('shell/not-found-asset · an asset-looking path 404s without the app', asyn
   expect(res.status()).toBe(404)
   expect(res.headers()['content-type']).toContain('text/plain')
   expect(await res.text()).toBe('Not found')
-})
-
-test('shell/dashboard · the nav link opens the dashboard', async ({ page }) => {
-  // Check: the dashboard opens, public (no accounts in this project).
-  await page.goto('/')
-  await page.getByRole('navigation').getByRole('link', { name: 'Dashboard' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
 })

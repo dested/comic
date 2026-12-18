@@ -1,3 +1,4 @@
+@import '@fontsource-variable/ibm-plex-sans';
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@app/tokens/theme.css';
@@ -5,6 +6,13 @@
 
 /* Fonts are tokens (tokens.css --font-body/--font-heading/--font-code); load a
  * web font with @fontsource-variable here and point the token at it. */
+/* The comic's own lettering (github.com/ipython/xkcd-font, CC BY-NC 3.0), the same file the renderer draws with. */
+@font-face {
+  font-family: 'xkcd Script';
+  src: url('/fonts/xkcd-script.ttf') format('truetype');
+  font-display: swap;
+}
+
 @theme inline {
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);

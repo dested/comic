@@ -1,10 +1,10 @@
 {
-  "name": "Xkcd",
-  "short_name": "Xkcd",
+  "name": "Ceiling",
+  "short_name": "Ceiling",
   "start_url": "/",
   "display": "standalone",
   "theme_color": "#ffffff",
-  "background_color": "#171717",
+  "background_color": "#070707",
   "icons": [
     {
       "src": "/icon-192.png",

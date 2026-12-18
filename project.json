@@ -1,6 +1,6 @@
 {
   "name": "xkcd",
-  "displayName": "Xkcd",
+  "displayName": "Ceiling",
   "scheme": "xkcd",
   "bundleId": "com.dested.xkcd",
   "appId": "com.dested.xkcd",
@@ -14,5 +14,8 @@
   "easProjectId": null,
   "easOwner": "quickgame",
   "appleTeamId": null,
-  "look": null
+  "look": {
+    "scheme": "light",
+    "direction": "Ink: the page is paper and the comic is the design. Black on white, square 2px panel borders, xkcd lettering for anything that speaks."
+  }
 }

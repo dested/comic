@@ -8,6 +8,8 @@ import { isAssetPath } from './server/asset-path'
 import { env } from './server/env'
 import { healthz } from './server/health'
 import { formatError, log, requestLogger, startupBanner } from './server/logger'
+import { mountComicImages } from './server/comics/images'
+import { resumeQueue } from './server/comics/jobs'
 import { appRouter } from './server/router'
 import { createContext } from './server/trpc'
 
@@ -29,6 +31,10 @@ async function createServer() {
 
   // Pings the DB and reports the deployed commit (server/health.ts).
   app.get('/healthz', healthz())
+
+  // /ceiling.svg|png and /c/<id>.svg|png: comics drawn on the server.
+  mountComicImages(app)
+  void resumeQueue()
 
   app.use(
     '/api/trpc',
@@ -104,7 +110,10 @@ async function createServer() {
       const { html: appHtml, status, ssrState } = await render(req)
 
       const stateScript = `<script>window.__SSR_STATE__ = ${ssrState}</script>`
+      // Link previews need an absolute image URL; the host is whatever this request came in on.
+      const origin = `${req.get('x-forwarded-proto') ?? req.protocol}://${req.get('host') ?? 'localhost'}`
       const html = template
+        .replace('content="/ceiling-card.png"', `content="${origin}/ceiling-card.png"`)
         .replace('<!--app-state-->', stateScript)
         .replace('<!--app-html-->', appHtml)
 

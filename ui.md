@@ -1,15 +1,15 @@
-# xkcd — UI / Visual Language
+# Ceiling: UI / visual language
 
 > Source of truth for how this looks and feels. Follow it for anything visual, and keep it current as part of finishing a UI change.
-> **Template until the kickoff** (`.claude/skills/kickoff`): it fills in every `<…>`, replaces the placeholder values, and deletes this line. Fork-owned: `bun run sync` keeps this file as the fork wrote it.
+> Fork-owned: `bun run sync` keeps this file as the fork wrote it.
 
 ## North star
 
-**<Direction name>: <one sentence on what it should feel like>.**
+**Ink: the page is paper and the comic is the design.** The site is a frame around a comic; it never competes with one.
 
-- Fails as: <too X: what that looks like>
-- Fails as: <too Y: what that looks like>
-- Signature move: <the one thing that makes it recognisable>
+- Fails as: too app: cards, shadows, gradients, rounded pills, a hero banner. Anything that looks like SaaS around a stick figure.
+- Fails as: too costume: an xkcd knock-off (their logo, nav, layout or name). We credit xkcd; we don't dress up as it.
+- Signature move: anything that speaks (headings, buttons, the wordmark) is lettered in the comic's own hand, `font-display`, uppercase, the same xkcd-script file the renderer draws with. Panels are 2px black borders with square corners, like the comic's.
 
 ## Rules (every project)
 
@@ -22,38 +22,38 @@
 
 | Role                  | Class                                         | Use                         | Value |
 | --------------------- | --------------------------------------------- | --------------------------- | ----- |
-| Background            | `bg-background`                               | page canvas                 | <…>   |
-| Foreground            | `text-foreground`                             | primary text                | <…>   |
-| Card / Popover        | `bg-card` / `bg-popover`                      | raised surfaces             | <…>   |
-| Primary               | `bg-primary` / `text-primary-foreground`      | the main action             | <…>   |
-| Secondary             | `bg-secondary`                                | quiet actions, chips        | <…>   |
-| Muted                 | `bg-muted` / `text-muted-foreground`          | secondary text, wells       | <…>   |
-| Accent                | `bg-accent`                                   | hover and selected surfaces | <…>   |
-| Destructive           | `text-destructive` / `bg-destructive`         | errors, dangerous actions   | <…>   |
-| Success / Warning     | `bg-success` / `bg-warning` (+ `-foreground`) | confirmations, cautions     | <…>   |
-| Border / Input / Ring | `border`, `border-input`, `ring-ring`         | hairlines, fields, focus    | <…>   |
+| Background            | `bg-background`                               | page canvas                 | white |
+| Foreground            | `text-foreground`                             | primary text                | near-black `oklch(0.13 0 0)` |
+| Card / Popover        | `bg-card` / `bg-popover`                      | raised surfaces             | white |
+| Primary               | `bg-primary` / `text-primary-foreground`      | the main action             | near-black (ink); white text |
+| Secondary             | `bg-secondary`                                | quiet actions, chips        | `oklch(0.96 0 0)` |
+| Muted                 | `bg-muted` / `text-muted-foreground`          | secondary text, wells       | `oklch(0.96 0 0)` / text `oklch(0.48 0 0)` |
+| Accent                | `bg-accent`                                   | hover and selected surfaces | `oklch(0.93 0 0)` hover wash |
+| Destructive           | `text-destructive` / `bg-destructive`         | errors, dangerous actions   | brick `oklch(0.52 0.19 27)` |
+| Success / Warning     | `bg-success` / `bg-warning` (+ `-foreground`) | confirmations, cautions     | green / amber, rarely used |
+| Border / Input / Ring | `border`, `border-input`, `ring-ring`         | hairlines, fields, focus    | ink: borders are black, 2px |
 
 ## Type
 
 | Role    | Family   | Class / token                                 |
 | ------- | -------- | --------------------------------------------- |
-| Display | <family> | `font-display` (`--font-heading`)             |
-| Body    | <family> | `font-sans`, the body default (`--font-body`) |
-| Mono    | <family> | `font-mono` (`--font-code`)                   |
+| Display | xkcd Script (`/fonts/xkcd-script.ttf`, CC BY-NC 3.0) | `font-display` (`--font-heading`)             |
+| Body    | IBM Plex Sans Variable | `font-sans`, the body default (`--font-body`) |
+| Mono    | system mono | `font-mono` (`--font-code`)                   |
 
-Scale: page H1 `font-display text-4xl font-bold tracking-tight`, section `text-xl font-semibold`, body default / `text-sm`, secondary `text-sm text-muted-foreground`. <Adjust to the direction.>
+Scale: page H1 `font-display text-4xl uppercase tracking-wide` (never bold: the hand has one weight), section `font-display text-3xl uppercase`, body default / `text-sm`, secondary `text-sm text-muted-foreground`. Hover text under a comic is `text-sm italic text-muted-foreground`.
 
 Web and desktop load fonts with `@fontsource-variable/*` imported at the top of `app.css`; mobile loads the same families with `expo-font` + `@expo-google-fonts/*` (see Mobile).
 
 ## Surfaces
 
-- Radius: `--radius` = <…> (`rounded-md` controls, `rounded-xl` cards; the scale lives in `theme.css`).
-- Elevation: cards use `shadow-card` (`--card-shadow` = <…>); <borders vs fills vs shadows: the rule>.
-- Container: <width and padding of the main column>.
+- Radius: `--radius` = 0. Every corner is square.
+- Elevation: none (`--card-shadow` = none). Structure is 2px `border-foreground` lines, like panel borders; fills only for the pressed/selected state (ink background, paper text).
+- Container: one 820px column (`max-w-[820px] px-4`); comics sit in a 740px figure, their native width.
 
 ## Motion
 
-<The one motion moment and its feel (duration, easing). Everything else is instant.>
+Buttons drop 1px when pressed (`active:translate-y-px`). Everything else is instant; the comic itself never animates.
 
 ## Components
 
@@ -100,7 +100,7 @@ One mark, every surface: `packages/brand/mark.svg` (one color, `fill="currentCol
 
 ## Voice / copy
 
-<The direction's voice.> Sentence case, short imperative buttons ("Sign in", "Post"). No marketing fluff, exclamation marks, ALL-CAPS or emoji in UI.
+Dry and brief, like the comic's narrator. Buttons are short imperatives lettered in the hand ("Draw it", "Make another"); waiting lines are small jokes about drawing ("Lettering by hand…"). No marketing fluff, exclamation marks, ALL-CAPS or emoji in UI.
 
 ## Mobile (apps/mobile)
 

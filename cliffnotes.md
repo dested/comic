@@ -1,9 +1,21 @@
-# xkcd — CliffNotes
+# Ceiling (xkcd repo): CliffNotes
 
 > Living map of the project. Read this before any coding session.
-> Last updated: 2026-11-20. Deep briefing → `CLAUDE.md` · human quickstart → `README.md`.
+> Last updated: 2026-12-18. Deep briefing → `CLAUDE.md` · human quickstart → `README.md`.
 
-## What this is
+## Ceiling: what this project is
+
+Sal's answer to xkcd 3338 "Internet Friends": **"Ceiling"**, a ~100-panel long comic about twenty years of writing code by hand and the AI years that followed, **drawn entirely by TypeScript**, plus a **generator**: type a prompt, Opus 5.5 or Sonnet 5.5 writes the comic as JSON, the same engine draws it. Web only, no accounts (`init --no-auth`). Dev: **http://localhost:6248** (`bun run dev`).
+
+- **Engine, `packages/comic` (`@app/comic`)**: comic spec (zod, `src/schema.ts`) → SVG string (`src/render.ts` `renderComic`). Seeded wobbly pen (`pen.ts`, `rng.ts`), xkcd-script lettering turned into paths (`font.ts`; the TTF is CC BY-NC 3.0), stick figures with poses/hair/hats/held things (`figure.ts`), speech layout with packing, tails and avoidance (`render.ts` `layoutSpeech`, `text.ts`), ~55 props (`props.ts`), charts (`chart.ts`), crowds (`crowd.ts`), PNG encoder with crop + grayscale (`png.ts`). Layout problems come back as `warnings` (text past a head, speech on a prop): the generator hands them to the model to fix.
+- **The comic**: `packages/comic/story/ceiling.ts`. Render: `bun scripts/render.ts story/ceiling.ts --out /w/junk/xkcd/renders [--scale 2]` in `packages/comic` (prints JSON: paths, size, warnings; exit 1 on a schema error). Story sources: `plans/2026-12-17-story-notes.md`, research in `W:\junk\xkcd\research`.
+- **Model prompt**: `packages/comic/src/prompt.ts` (system guide built from the engine's own pose/prop lists, the fix-round prompt, `comicJsonSchema()` as draft-07 for `claude -p --json-schema`).
+- **Generator server, `apps/web/server/comics/`**: `writer.ts` (who writes: `claude -p` on this machine's Claude Code login with `ANTHROPIC_API_KEY` stripped, or `fakeWriter` when `COMIC_WRITER=fake`), `jobs.ts` (in-process queue, 2 at a time; draft → render → up to 2 fix rounds with the warnings; resumes queued/drawing rows on boot), `router.ts` (`comics.ceiling`, `comics.create` with 12/hour per IP, `comics.get`), `render.ts` (font, SVG/PNG, LRU cache, the 1200×630 card), `images.ts` (`/ceiling.svg|png`, `/ceiling-card.png`, `/c/<id>.svg|png`, `?scale=2`).
+- **Pages**: `/` the comic + the make form (`src/app/home.tsx`, `make-form.tsx`), `/make`, `/c/:id` (polls every 2 s while drawing; `src/app/comic.tsx`).
+- **Deployed writer is open**: a Drydock container has no Claude Code login, so `claude -p` won't run there. The public generator needs Sal's call (Anthropic API with a cap, or another way) before it ships.
+- **Licensing**: xkcd is CC BY-NC 2.5 and the font CC BY-NC 3.0: non-commercial, credited in the footer, never xkcd's name or logo as branding.
+
+## What the template is
 
 An SSR React starter template, a Bun workspace with an optional Expo app (iOS + Android) and an optional Electron desktop app — clone it, run `bun run init <name> [--mobile] [--desktop | --desktop-only] [--no-auth]`, and build a real product on top. The whole point is a _minimal but bulletproof_ base: Express 5 + Vite 8 SSR, React Router 8, tRPC, Prisma 7, better-auth, Tailwind v4/shadcn on Base UI in `apps/web`; Expo SDK 58 + Expo Router + Uniwind in `apps/mobile`, talking to the same server; Electron 44 + electron-vite 6 in `apps/desktop`, with its own tRPC router over IPC. One mark generates every icon and splash (`packages/brand`). Keep files minimal; add features, don't gold-plate the scaffolding.
 
@@ -264,18 +276,17 @@ apps/desktop/
 
 Routes are explicit in `src/app/routes.tsx` (no file-based routing). All page routes nest under the root `Layout`.
 
-| Route         | Serves                        | File                             | Loader                                                    |
-| ------------- | ----------------------------- | -------------------------------- | --------------------------------------------------------- |
-| `/`           | Placeholder until the kickoff | `src/app/home.tsx`               | `rootLoader` (session)                                    |
-| `/sign-in`    | Sign in (`?next=`)            | `src/app/sign-in.tsx`            | `redirectIfSignedIn`                                      |
-| `/sign-up`    | Sign up (`?next=`)            | `src/app/sign-up.tsx`            | `redirectIfSignedIn`                                      |
-| `/dashboard`  | Protected signed-in page      | `src/app/dashboard.tsx`          | `dashboardLoader` (`requireSession` + prefetch me, posts) |
-| `/healthz`    | DB ping + deployed `commit`   | `server/health.ts`               | —                                                         |
-| `/api/auth/*` | better-auth                   | `server.ts` (`toNodeHandler`)    | —                                                         |
-| `/api/trpc/*` | tRPC                          | `server.ts` → `server/router.ts` | —                                                         |
-| unmatched GET | 404 page (status 404)         | `error-boundary.tsx`             | —                                                         |
-
-Signed out, `/dashboard` redirects to `/sign-in?next=%2Fdashboard`. `add:ws` adds `/api/trpc-ws` (WebSocket upgrade).
+| Route                  | Serves                                  | File                             | Loader                        |
+| ---------------------- | --------------------------------------- | -------------------------------- | ----------------------------- |
+| `/`                    | "Ceiling" + the make form               | `src/app/home.tsx`               | `homeLoader` (comics.ceiling) |
+| `/make`                | the make form alone                     | `src/app/make.tsx`               | —                             |
+| `/c/:id`               | one generated comic (waiting/failed/missing states) | `src/app/comic.tsx`  | `comicLoader` (comics.get)    |
+| `/ceiling.svg`, `.png` | the comic image (`?scale=2`)            | `server/comics/images.ts`        | —                             |
+| `/ceiling-card.png`    | 1200×630 link-preview card (og:image)   | `server/comics/images.ts`        | —                             |
+| `/c/<id>.svg`, `.png`  | a generated comic's image               | `server/comics/images.ts`        | —                             |
+| `/healthz`             | DB ping + deployed `commit`             | `server/health.ts`               | —                             |
+| `/api/trpc/*`          | tRPC                                    | `server.ts` → `server/router.ts` | —                             |
+| unmatched GET          | 404 page (status 404)                   | `error-boundary.tsx`             | —                             |
 
 Mobile routes (Expo Router, file-based; each file re-exports a screen):
 
@@ -292,6 +303,8 @@ Mobile routes (Expo Router, file-based; each file re-exports a screen):
 Browser ↔ Express 5 (`server.ts`) ↔ Postgres. One Express server runs in dev (Vite middleware + `ssrLoadModule`) and prod (static `dist/client` + built `dist/server/entry-server.js`), gated on `NODE_ENV`. SSR: `render(req)` builds a Fetch Request and a `RouterContextProvider` (the request's session in `sessionContext`, a per-request QueryClient + a tRPC proxy that calls the router directly with `contextFor(session)` in `clientsContext`), runs `createStaticHandler(routes).query()` to execute loaders, `renderToString`s with `<StaticRouterProvider>`, and dehydrates the QueryClient into `window.__SSR_STATE__` through superjson (`src/lib/ssr-state.ts`). The client deserializes and rehydrates that cache (Dates stay Dates), so `useQuery` has data on first paint. On client navigations `getContext: browserContext` fills the same keys with the browser singletons and a lazy session fetch, so loaders are one code path with no `typeof window` branch, and there is no "Loading…" flash either way. The stylesheet is a `<link>` in `index.html` (render-blocking in dev, hashed in prod), so there's no unstyled flash; there is one theme, so no theme script. In dev, Vite's HMR websocket shares the Express `http.Server` (one port).
 
 ## Data model
+
+**This project:** one table, `Comic` (`comic`): id (8-char link id), prompt, model (`opus`|`sonnet`), status (`queued`|`drawing`|`done`|`failed`), title, spec (the comic JSON), warnings, error, rounds (fix rounds used), ms, timestamps. No auth tables (`--no-auth`), no Post (demo dropped). Template notes follow.
 
 `prisma/schema.prisma` — better-auth's required models (`User`, `Session`, `Account`, `Verification`) mapped to lowercase tables via `@@map`; fields are camelCase (better-auth queries by name) with snake_case `@map` columns. Demo model: `Post` (id, title, content, `authorId` → User `onDelete: Cascade`, createdAt), inside `// demo:start` … `// demo:end`; `demo:drop` removes it with a `DROP TABLE` migration. FK relations to `User` should cascade. Every schema change is a committed migration in `prisma/migrations/`; extensions, exclusion constraints, FTS triggers and expression indexes are hand-written SQL in a migration. A `--no-auth` fork has no auth tables (its init migration is regenerated).
 

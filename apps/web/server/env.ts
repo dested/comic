@@ -28,6 +28,8 @@ const deployKeys = {
 const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(DEFAULT_PORT),
   DATABASE_URL: z.url(),
+  // Who writes comics: Claude Code on this machine's login (`claude -p`), or a canned comic for tests.
+  COMIC_WRITER: z.enum(['claude-code', 'fake']).default('claude-code'),
   ...optionalKeys,
   ...deployKeys,
 })

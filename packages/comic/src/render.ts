@@ -44,12 +44,27 @@ export type PanelCtx = {
   blocked: { x0: number; y0: number; x1: number; y1: number }[];
   /** Boxes of screens, boards and frames, so speech can step off them. */
   props: { x0: number; y0: number; x1: number; y1: number; kind: string }[];
+  /** The panel has something to sit on (a couch or bed), so seated figures don't get a chair by default. */
+  hasSeat: boolean;
   warnings: string[];
 };
 
+const SEATED = new Set(['type', 'sit', 'sit-slump', 'sit-back']);
+
 export type Rendered = { svg: string; width: number; height: number; warnings: string[] };
 
-export function renderComic(input: Comic, font: Lettering, opts: { background?: string } = {}): Rendered {
+/** Where each row starts and how tall it is, in comic px: for crops (link-preview cards) and anchors. */
+export function rowBoxes(comic: Comic): { y: number; h: number }[] {
+  let y = MARGIN;
+  return comic.rows.map((row) => {
+    const box = { y, h: row.h };
+    y += row.h + GUTTER;
+    return box;
+  });
+}
+
+/** `rows`: draw only these rows (by index, stacked), with the same hand-wobble they have in the whole comic. */
+export function renderComic(input: Comic, font: Lettering, opts: { background?: string; rows?: readonly number[] } = {}): Rendered {
   const comic: ComicParsed = comicSchema.parse(input);
   const width = comic.width ?? COMIC_WIDTH;
   const ink = new Ink();
@@ -57,6 +72,7 @@ export function renderComic(input: Comic, font: Lettering, opts: { background?: 
   const seed = comic.seed ?? comic.title;
   let y = MARGIN;
   comic.rows.forEach((row, ri) => {
+    if (opts.rows && !opts.rows.includes(ri)) return;
     const totalW = width - MARGIN * 2 - GUTTER * (row.panels.length - 1);
     const weight = row.panels.reduce((s, p) => s + (p.w ?? 1), 0);
     let x = MARGIN;
@@ -107,6 +123,7 @@ function renderPanel(
     anchors: new Map(),
     blocked: [],
     props: [],
+    hasSeat: panel.elements.some((e) => e.type === 'prop' && (e.kind === 'couch' || e.kind === 'bed')),
     warnings,
   };
   // Measure the caption first (speech starts below it) but draw it last, over anything that reaches the top.
@@ -213,7 +230,8 @@ function drawFigureEl(ctx: PanelCtx, el: FigureEl): void {
     hold: el.hold,
     rotate: el.rotate,
     lift: el.lift,
-    chair: el.chair ?? (el.desk !== undefined ? true : undefined),
+    // Nobody sits on air: a seated pose gets a chair unless the panel has a couch or bed, or the spec says chair: false.
+    chair: el.chair ?? (el.desk !== undefined || (SEATED.has(el.pose) && !ctx.hasSeat && !el.lift)),
     holdText: el.holdText,
     tweak: el.tweak,
     opaque: el.opaque,

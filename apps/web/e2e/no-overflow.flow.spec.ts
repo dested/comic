@@ -14,9 +14,8 @@ type Visitor = 'anon' | 'user' | 'admin'
 // first test fails naming it. `as` is who loads it: signed out, a fresh person or the admin.
 const PAGES: ReadonlyArray<{ path: string; as: Visitor }> = [
   { path: '/', as: 'anon' },
-  { path: '/sign-in', as: 'anon' },
-  { path: '/sign-up', as: 'anon' },
-  { path: '/dashboard', as: 'user' },
+  { path: '/make', as: 'anon' },
+  { path: '/c/nothere1', as: 'anon' },
   { path: '/this-page-does-not-exist', as: 'anon' },
 ]
 

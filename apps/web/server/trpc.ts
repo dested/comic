@@ -4,12 +4,12 @@ import type { IncomingHttpHeaders } from 'node:http'
 import superjson from 'superjson'
 import type { Access } from './procedure-access'
 
-// No accounts in this project (init --no-auth): procedures get an empty context.
-export type Context = Record<string, never>
+// No accounts in this project (init --no-auth). The caller's IP is all a procedure knows (rate limits).
+export type Context = { ip: string }
 
 /** The context for every caller (HTTP here, the SSR proxy in entry-server). */
-export function contextFor(): Context {
-  return {}
+export function contextFor(ip = 'local'): Context {
+  return { ip }
 }
 
 /** Node's header object as a Fetch `Headers`. */
@@ -27,12 +27,13 @@ export function toHeaders(raw: IncomingHttpHeaders): Headers {
 }
 
 /** The context for a request's headers: any adapter (Express here, a WebSocket upgrade) ends up here. */
-export async function contextFromHeaders(_headers: Headers): Promise<Context> {
-  return contextFor()
+export async function contextFromHeaders(headers: Headers, remote?: string): Promise<Context> {
+  const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+  return contextFor(forwarded || remote || 'unknown')
 }
 
 export function createContext({ req }: CreateExpressContextOptions): Promise<Context> {
-  return contextFromHeaders(toHeaders(req.headers))
+  return contextFromHeaders(toHeaders(req.headers), req.socket.remoteAddress)
 }
 
 // Every builder tags its procedures with who may call them (procedure-access.ts

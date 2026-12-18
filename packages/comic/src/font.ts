@@ -1,3 +1,4 @@
+/// <reference path="./opentype.d.ts" />
 // Lettering: the xkcd-script handwriting font (CC BY-NC 3.0, github.com/ipython/xkcd-font), turned into paths so a comic
 // needs no font at view time. Every glyph gets a hair of rotation and bounce, the way a hand letters.
 

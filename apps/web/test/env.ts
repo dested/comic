@@ -27,6 +27,8 @@ export function testEnv(databaseUrl: string, authUrl = TEST_AUTH_URL): Record<st
     BETTER_AUTH_URL: authUrl,
     ADMIN_EMAILS: TEST_ADMIN_EMAIL,
     SIGNUP_ALLOWLIST: '',
+    // Tests never spend a model call: the fake writer returns a canned comic.
+    COMIC_WRITER: 'fake',
   }
 }
 

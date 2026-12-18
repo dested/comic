@@ -2,6 +2,22 @@
 
 > Append-only log of choices with rejected alternatives. Never reverse one silently — add a superseding entry.
 
+## 2026-12-18 — The comic is drawn by our own TypeScript engine, not an image model
+
+A comic is a zod spec (rows → panels → elements) that `@app/comic` draws to SVG deterministically (seeded wobble). A model writes the spec, never pixels. Why: the story needs exact words and exact callbacks across ~100 panels, the result must be reproducible and editable, and the renderer can report its own layout problems (`warnings`) so the model can fix them ("so long as Claude can see the results"). Lettering is the xkcd-script TTF turned into paths, so an SVG needs no font at view time.
+
+## 2026-12-18 — Locally, comics are written by `claude -p` on the subscription
+
+`server/comics/writer.ts` spawns `claude -p --json-schema … --tools "" --setting-sources ""` with `ANTHROPIC_API_KEY` stripped (Sal's hard limit: no API key in local projects). Tests use `COMIC_WRITER=fake`. A deployed writer (Drydock has no Claude Code login) is Sal's call and isn't built: anything on the Anthropic API needs his OK in the conversation first.
+
+## 2026-12-18 — PNGs come from our own encoder, not resvg's
+
+resvg 2.6 panics (geom.rs unwrap) on any offset viewBox or bbox crop of the long comic, so crops render only the rows they need (`renderComic(…, { rows })`) and `src/png.ts` crops pixels and writes 8-bit grayscale when the image is grey (the full comic: 638 KB instead of 1.25 MB).
+
+## 2026-12-18 — Non-commercial: xkcd is CC BY-NC 2.5, xkcd-script is CC BY-NC 3.0
+
+The site credits both in the footer, says it isn't affiliated, and never uses xkcd's name or logo as branding (the product is "Ceiling"; the repo folder keeps its working name). Selling anything here needs another font first.
+
 ## 2026-11-24 — `gate` lives in the testing-standard repo
 
 **Why:** Sal, 2026-11-24: "i need everything testing related to be here." `gate` moved out of destedtui to `W:\code\testing-standard\gate` (https://github.com/dested/testing-standard/tree/main/gate; install: clone testing-standard, `bun install && bun link` in `gate/`). Same command, flags and `gate.json`, so nothing here changed but the pointers; older entries that say destedtui mean this.

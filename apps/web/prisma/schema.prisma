@@ -9,13 +9,24 @@ datasource db {
   provider = "postgresql"
 }
 
-// demo:start: the template Post demo (bun run demo:drop removes it and writes the drop migration)
-model Post {
-  id        String   @id @default(uuid())
-  title     String
-  content   String
-  createdAt DateTime @default(now()) @map("created_at")
 
-  @@map("post")
+/// A comic someone asked the generator for. `spec` is the comic JSON the engine draws (packages/comic/src/schema.ts).
+model Comic {
+  id        String   @id
+  prompt    String
+  model     String
+  /// queued | drawing | done | failed
+  status    String   @default("queued")
+  title     String?
+  spec      Json?
+  /// Layout warnings left after the last fix round.
+  warnings  Json?
+  error     String?
+  rounds    Int      @default(0)
+  ms        Int?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt])
+  @@map("comic")
 }
-// demo:end

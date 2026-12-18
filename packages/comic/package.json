@@ -5,7 +5,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
-    "./fonts/xkcd-script.ttf": "./fonts/xkcd-script.ttf"
+    "./fonts/xkcd-script.ttf": "./fonts/xkcd-script.ttf",
+    "./story/ceiling": "./story/ceiling.ts"
   },
   "scripts": {
     "render": "bun scripts/render.ts",

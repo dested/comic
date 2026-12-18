@@ -36,10 +36,13 @@
     "test:e2e:update": "bun run test:flows:update"
   },
   "dependencies": {
+    "@app/comic": "workspace:*",
     "@app/tokens": "workspace:*",
     "@base-ui/react": "catalog:",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
     "@prisma/adapter-pg": "catalog:",
     "@prisma/client": "catalog:",
+    "@resvg/resvg-js": "2.6.2",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-query-devtools": "^5.104.5",
     "@trpc/client": "catalog:",

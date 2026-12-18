@@ -6,5 +6,6 @@ It covers the builder only. A rule inside a resolver ("only the author may edit"
 
 | procedure | kind | anyone |
 | --- | --- | --- |
-| posts.create | mutation | yes |
-| posts.list | query | yes |
+| comics.ceiling | query | yes |
+| comics.create | mutation | yes |
+| comics.get | query | yes |
