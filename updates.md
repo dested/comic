@@ -2,6 +2,8 @@
 
 > Terse, newest-first log: what was asked → what was done. One entry per finished task.
 
+## 2026-12-17 — Public comic site live at https://comic.dested.com: prompt-first landing, gallery + votes, how it works, $50 capped fund + /admin, Haiku prompt check and comic review, 14 Opus seed comics; generator waits on the API key
+
 ## 2026-12-17 — Explainer page: how the comic engine draws (plans/artifacts/how-the-engine-draws.html)
 
 ## 2026-12-18 — "Ceiling" comic, the engine that draws it, and the prompt→comic generator
