@@ -61,8 +61,8 @@ export const comicsRouter = router({
 
   /** What the generator can do right now, and how much of the fund is left. */
   fund: publicProcedure.query(async () => {
-    const [f, state, drawn] = await Promise.all([fund(), generatorState(), prisma.comic.count({ where: { status: 'done', visible: true } })])
-    return { open: state.open, why: state.why, budgetUsd: f.budgetUsd, spentUsd: f.spentUsd, leftUsd: f.leftUsd, drawn }
+    const [f, state] = await Promise.all([fund(), generatorState()])
+    return { open: state.open, why: state.why, budgetUsd: f.budgetUsd, spentUsd: f.spentUsd, leftUsd: f.leftUsd }
   }),
 
   create: publicProcedure

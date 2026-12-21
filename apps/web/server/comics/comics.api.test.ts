@@ -51,7 +51,6 @@ describe('comics.fund', () => {
     expect(f.why).toBe('open')
     expect(f.budgetUsd).toBe(50)
     expect(f.leftUsd).toBeCloseTo(f.budgetUsd - f.spentUsd)
-    expect(f.drawn).toBeGreaterThan(0)
   })
 
   test('every model call lands in the ledger, priced, against its comic', async () => {

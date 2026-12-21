@@ -26,10 +26,7 @@ export function FundMeter() {
         aria-valuenow={Math.round(f.leftUsd * 100) / 100}>
         <div className="h-full bg-foreground" style={{ width: `${left * 100}%` }} />
       </div>
-      <div className="flex flex-wrap justify-between gap-x-4 font-display text-base uppercase tracking-wide">
-        <span>{label}</span>
-        <span>{f.drawn.toLocaleString('en-US')} comics drawn</span>
-      </div>
+      <div className="font-display text-base uppercase tracking-wide">{label}</div>
     </div>
   )
 }
