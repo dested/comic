@@ -41,14 +41,16 @@ export type PanelCtx = {
   paper: string;
   dark: boolean;
   anchors: Map<string, Anchor>;
-  /** Areas lettering should avoid (figures' heads, props). */
-  blocked: { x0: number; y0: number; x1: number; y1: number }[];
+  /** Areas lettering should avoid: figures, and the free text and labels speech must not cover. */
+  blocked: Blocked[];
   /** Boxes of screens, boards and frames, so speech can step off them. */
   props: { x0: number; y0: number; x1: number; y1: number; kind: string }[];
   /** The panel has something to sit on (a couch or bed), so seated figures don't get a chair by default. */
   hasSeat: boolean;
   warnings: string[];
 };
+
+type Blocked = { x0: number; y0: number; x1: number; y1: number; kind: 'figure' | 'text' | 'label'; text?: string; line?: { a: Pt; b: Pt } };
 
 const SEATED = new Set(['type', 'sit', 'sit-slump', 'sit-back']);
 
@@ -247,7 +249,7 @@ function drawFigureEl(ctx: PanelCtx, el: FigureEl): void {
   }
   if (el.id) ctx.anchors.set(el.id, { x: placed.joints.head.x, y: placed.joints.head.y, r: placed.headR });
   const h = placed.joints.head;
-  ctx.blocked.push({ x0: h.x - placed.headR - 2, y0: h.y - placed.headR - 4, x1: h.x + placed.headR + 2, y1: placed.bounds.y1 });
+  ctx.blocked.push({ x0: h.x - placed.headR - 2, y0: h.y - placed.headR - 4, x1: h.x + placed.headR + 2, y1: placed.bounds.y1, kind: 'figure' });
   if (el.holdText && el.hold) {
     const b = heldTextBox(placed, el.hold);
     if (b) {
@@ -300,7 +302,23 @@ function drawTextEl(ctx: PanelCtx, el: TextEl): void {
   }
   drawBlock(ctx.ink, ctx.font, ctx.r, { x, y, w: m.w, h: m.h, lines, cap, align, upper }, color, { bold: cap >= 14 });
   if (rot) ctx.ink.raw('</g>');
-  ctx.blocked.push({ x0: x - 3, y0: y - 3, x1: x + m.w + 3, y1: y + m.h + 3 });
+  const pad = el.box ? 8 : 3;
+  ctx.blocked.push({ ...turnedBox(x - pad, y - pad, x + m.w + pad, y + m.h + pad, el.rotate ?? 0, ax, el.y * ctx.H), kind: 'text', text: el.text });
+}
+
+/** The upright box around a box turned `deg` about (cx, cy). */
+function turnedBox(x0: number, y0: number, x1: number, y1: number, deg: number, cx: number, cy: number): { x0: number; y0: number; x1: number; y1: number } {
+  if (!deg) return { x0, y0, x1, y1 };
+  const a = (deg * Math.PI) / 180;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const [px, py] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as const) {
+    xs.push(cx + (px - cx) * c - (py - cy) * s);
+    ys.push(cy + (px - cx) * s + (py - cy) * c);
+  }
+  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
 }
 
 function drawLabel(ctx: PanelCtx, el: LabelEl): void {
@@ -316,6 +334,7 @@ function drawLabel(ctx: PanelCtx, el: LabelEl): void {
   const end = pt(target.x + (from.x - target.x) * 0.08, target.y + (from.y - target.y) * 0.08);
   ctx.ink.stroke(ctx.pen.line(from, end, 0.3), { width: 1.2, color: ctx.color });
   if (el.arrow) arrowHead(ctx, from, end, 1.2);
+  ctx.blocked.push({ x0: block.x - 3, y0: block.y - 3, x1: block.x + m.w + 3, y1: block.y + m.h + 3, kind: 'label', text: el.text, line: { a: from, b: end } });
 }
 
 function edgeToward(b: { x: number; y: number; w: number; h: number }, t: Pt, gap: number): Pt {
@@ -396,6 +415,9 @@ type Placed = { say: SayEl; block: Block; target: { x: number; y: number; r: num
 function layoutSpeech(ctx: PanelCtx, says: SayEl[], top: number): void {
   let cursor = top;
   const placed: Placed[] = [];
+  // Free text and labels are drawn before speech; speech settles below any it would land on, so a scene line like
+  // "3 hours later" is read first and never printed over.
+  const words = ctx.blocked.filter((b) => b.kind !== 'figure');
   // Provisional tails (block bottom → head) so later blocks can step around them.
   const tails: { a: Pt; b: Pt }[] = [];
   for (const say of says) {
@@ -433,6 +455,17 @@ function layoutSpeech(ctx: PanelCtx, says: SayEl[], top: number): void {
           const pb = prev.block;
           const leftOfPrev = bx + m.w <= pb.x + pb.w * 0.5;
           py = Math.max(py, pb.y + lineHeight(cap) * (leftOfPrev ? Math.max(1, pb.lines.length) : 0.9));
+        }
+        // Only text it actually meets moves it, so speech can still sit above a sign lower in the panel.
+        for (let moved = true, n = 0; moved && n < words.length + 1; n++) {
+          moved = false;
+          for (const w of words) {
+            // The boxes carry their own padding, so touching is the test.
+            if (bx < w.x1 && bx + m.w > w.x0 && py < w.y1 && py + m.h > w.y0) {
+              py = w.y1 + 6;
+              moved = true;
+            }
+          }
         }
         return py;
       };
@@ -473,6 +506,16 @@ function layoutSpeech(ctx: PanelCtx, says: SayEl[], top: number): void {
         if (x < b.x1 && x + m.w > b.x0 && y < b.y1 && y + m.h > b.y0) ctx.warnings.push(`say "${say.text.slice(0, 24)}…": text sits on top of a ${b.kind}; move the prop or the text`);
       }
       if (y + m.h > ctx.H - PAD) ctx.warnings.push(`say "${say.text.slice(0, 24)}…": text runs off the bottom of the panel; shorten it, widen the panel, or make the row taller`);
+    }
+    for (const w of words) {
+      const label = `the ${w.kind} "${(w.text ?? '').slice(0, 24)}"`;
+      if (x < w.x1 && x + m.w > w.x0 && y < w.y1 && y + m.h > w.y0) ctx.warnings.push(`say "${say.text.slice(0, 24)}…": text sits on top of ${label}; move one of them`);
+      else if (w.line && segmentHits(w.line.a, w.line.b, { x0: x - 2, y0: y - 2, x1: x + m.w + 2, y1: y + m.h + 2 })) {
+        ctx.warnings.push(`say "${say.text.slice(0, 24)}…": the line from ${label} runs through it; move the label or what it points at`);
+      }
+      else if (target && say.tail !== false && segmentHits(pt(Math.max(x + 3, Math.min(x + m.w - 3, target.x)), y + m.h + 3), pt(target.x, target.y - target.r), w)) {
+        ctx.warnings.push(`say "${say.text.slice(0, 24)}…": its tail cuts through ${label}; move the text off the line from the words to ${say.who}`);
+      }
     }
     const block: Block = { x, y, w: m.w, h: m.h, lines, cap, align: say.align ?? 'left', upper };
     placed.push({ say, block, target, edge });
@@ -528,6 +571,17 @@ function layoutSpeech(ctx: PanelCtx, says: SayEl[], top: number): void {
     }
     drawTail(ctx.ink, ctx.pen, ctx.r, from, to, style, ctx.color);
   }
+}
+
+/** Whether the segment a→b passes through the box (shrunk by a point, so grazing an edge doesn't count). */
+function segmentHits(a: Pt, b: Pt, box: { x0: number; y0: number; x1: number; y1: number }): boolean {
+  const steps = Math.max(8, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3));
+  for (let i = 0; i <= steps; i++) {
+    const x = a.x + ((b.x - a.x) * i) / steps;
+    const y = a.y + ((b.y - a.y) * i) / steps;
+    if (x > box.x0 + 1 && x < box.x1 - 1 && y > box.y0 + 1 && y < box.y1 - 1) return true;
+  }
+  return false;
 }
 
 export { lineHeight };
