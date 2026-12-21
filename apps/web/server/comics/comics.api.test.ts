@@ -2,7 +2,10 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { TRPCError } from '@trpc/server'
 import { asAdmin, asAnon, freshIp, type Api } from '../../test/callers'
 import { prisma } from '../prisma'
+import { fund, hold, putSetting, record } from './fund'
 import { LIMITS } from './jobs'
+import { fakeClient } from './models'
+import { makeComic } from './pipeline'
 import { REPORTS_TO_HIDE } from './router'
 import { loadHouseComics } from './seeds'
 
@@ -57,6 +60,46 @@ describe('comics.fund', () => {
     expect(spends.map((s) => `${s.step}:${s.model}`)).toEqual(['check:haiku', 'write:sonnet', 'review:haiku'])
     const comic = await prisma.comic.findUniqueOrThrow({ where: { id } })
     expect(comic.costUsd).toBeCloseTo(spends.reduce((a, s) => a + s.usd, 0))
+  })
+
+  test('closes once a Sonnet write call could no longer be covered at its most', async () => {
+    const before = await fund()
+    await putSetting('budgetUsd', before.spentUsd + 0.2)
+    try {
+      const f = await (await asAnon()).api.comics.fund()
+      expect(f.open).toBe(false)
+      expect(f.why).toBe('spent')
+    } finally {
+      await putSetting('budgetUsd', before.budgetUsd)
+    }
+  })
+
+  test('a call that could pass the budget is refused before it is made', async () => {
+    const before = await fund()
+    // Room for the Haiku check, not for a Sonnet write at the most it could cost.
+    await putSetting('budgetUsd', before.spentUsd + 0.05)
+    try {
+      const paid: string[] = []
+      const run = makeComic({
+        prompt: 'the fund is nearly gone',
+        model: 'sonnet',
+        client: fakeClient(),
+        hooks: {
+          hold,
+          async spent(step, model, usd, r) {
+            paid.push(step)
+            await record({ comicId: null, step, model, usd, usage: r?.usage })
+          },
+        },
+      })
+      await expect(run).rejects.toThrow('The fund ran out')
+      expect(paid).toEqual(['check'])
+      const after = await fund()
+      expect(after.spentUsd).toBeLessThanOrEqual(after.budgetUsd)
+      expect(after.heldUsd).toBe(0)
+    } finally {
+      await putSetting('budgetUsd', before.budgetUsd)
+    }
   })
 })
 

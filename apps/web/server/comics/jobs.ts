@@ -7,9 +7,9 @@ import { z } from 'zod'
 import { env, hasEnv } from '../env'
 import { log } from '../logger'
 import { prisma } from '../prisma'
-import { canAfford, fund, record, release, reserve, setting } from './fund'
-import { modelClient, ModelError, type ModelClient } from './models'
-import { makeComic } from './pipeline'
+import { canAfford, hold, record, release, reserve, setting } from './fund'
+import { modelClient, type ModelClient } from './models'
+import { makeComic, writeMaxUsd } from './pipeline'
 
 export const LIMITS = {
   perHour: 4,
@@ -39,7 +39,7 @@ export type GeneratorState = { open: boolean; why: 'open' | 'not-ready' | 'pause
 export async function generatorState(): Promise<GeneratorState> {
   if (!writerReady()) return { open: false, why: 'not-ready' }
   if (!(await setting('open', z.boolean(), true))) return { open: false, why: 'paused' }
-  if (!(await canAfford('sonnet'))) return { open: false, why: 'spent' }
+  if (!(await canAfford('sonnet', writeMaxUsd('sonnet')))) return { open: false, why: 'spent' }
   return { open: true, why: 'open' }
 }
 
@@ -52,7 +52,7 @@ async function admit(ipHash: string, model: 'opus' | 'sonnet'): Promise<void> {
     throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'The generator is paused right now. The gallery is still open.' })
   }
   if (!state.open) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'The fund is spent. Thanks for drawing! The gallery stays open.' })
-  if (!(await canAfford(model))) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'The fund is nearly spent: Sonnet can still draw one.' })
+  if (!(await canAfford(model, writeMaxUsd(model)))) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'The fund is nearly spent: Sonnet can still draw one.' })
   const hourAgo = new Date(Date.now() - 3_600_000)
   const dayAgo = new Date(Date.now() - 86_400_000)
   const [inFlight, lastHour, lastDay, rejected] = await Promise.all([
@@ -119,10 +119,7 @@ async function run(id: string): Promise<void> {
       client,
       hooks: {
         spent: (step, m, usd, result) => record({ comicId: id, step, model: m, usd, usage: result?.usage }),
-        async mayContinue() {
-          const f = await fund()
-          if (f.spentUsd >= f.budgetUsd) throw new ModelError('The fund ran out while this one was drawing.')
-        },
+        hold,
         async status(status) {
           await prisma.comic.update({ where: { id }, data: { status } })
         },

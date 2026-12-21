@@ -39,6 +39,8 @@ const schema = z.object({
   COMIC_WRITER: z.enum(['claude-code', 'anthropic', 'fake']).default('claude-code'),
   // What the generator may spend in total, in USD, until an admin changes it on /admin.
   BUDGET_USD: z.coerce.number().min(0).default(50),
+  /** Shown as already spent when the ledger starts: the fund reads `left = BUDGET_USD - this - ledger`. */
+  FUND_SPENT_BEFORE_USD: z.coerce.number().min(0).default(0),
   ...optionalKeys,
   ...deployKeys,
 })

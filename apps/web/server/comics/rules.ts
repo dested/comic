@@ -23,9 +23,48 @@ export function priceOf(model: ModelKey, u: Usage): number {
 // Measured on the seed comics: Opus $0.04–0.21 a comic with fix rounds, so these cover the worst case seen.
 export const RESERVE_USD: Record<'opus' | 'sonnet', number> = { opus: 0.3, sonnet: 0.15 }
 
-/** Whether a new comic fits in what's left. In-flight comics count at their reserve. */
-export function fundAllows(opts: { open: boolean; budgetUsd: number; spentUsd: number; reservedUsd: number; model: 'opus' | 'sonnet' }): boolean {
-  return opts.open && opts.spentUsd + opts.reservedUsd + RESERVE_USD[opts.model] <= opts.budgetUsd
+/** Money compares to a tenth of a cent's billionth, so 88.64 + 11.36 is exactly the budget. */
+const EPSILON = 1e-9
+
+/**
+ * Whether a new comic may start. Two tests: in-flight comics at their typical cost leave room for one more, and its
+ * write call could be held right now at the most it can cost (`writeMaxUsd`), so it won't stop halfway for money.
+ */
+export function fundAllows(opts: {
+  open: boolean
+  budgetUsd: number
+  spentUsd: number
+  reservedUsd: number
+  heldUsd?: number
+  writeMaxUsd?: number
+  model: 'opus' | 'sonnet'
+}): boolean {
+  const typical = opts.spentUsd + opts.reservedUsd + RESERVE_USD[opts.model] <= opts.budgetUsd + EPSILON
+  return opts.open && typical && holdAllows({ budgetUsd: opts.budgetUsd, spentUsd: opts.spentUsd, heldUsd: opts.heldUsd ?? 0, usd: opts.writeMaxUsd ?? 0 })
+}
+
+/** Tokens a request carries beyond its text (roles, framing). Generous on purpose. */
+const FRAMING_TOKENS = 1000
+
+/**
+ * The most one call can cost, known before it is made: every input byte as a token (a byte-level tokenizer never
+ * makes more tokens than bytes) at the dearest input rate (a cache write), plus max_tokens of output, which thinking
+ * counts against too.
+ */
+export function maxCostUsd(model: ModelKey, inputBytes: number, maxTokens: number): number {
+  const p = PRICES[model]
+  return ((inputBytes + FRAMING_TOKENS) * Math.max(p.input, p.cacheWrite) + maxTokens * p.output) / 1_000_000
+}
+
+/** Whether a call that can cost up to `usd` may start: what's spent plus every call in flight stays within the budget. */
+export function holdAllows(o: { budgetUsd: number; spentUsd: number; heldUsd: number; usd: number }): boolean {
+  return o.spentUsd + o.heldUsd + o.usd <= o.budgetUsd + EPSILON
+}
+
+/** The fund's totals: money spent before the ledger began (FUND_SPENT_BEFORE_USD) counts like any other. */
+export function fundTotals(o: { budgetUsd: number; spentBeforeUsd: number; ledgerUsd: number }): { spentUsd: number; leftUsd: number } {
+  const spentUsd = o.spentBeforeUsd + o.ledgerUsd
+  return { spentUsd, leftUsd: Math.max(0, o.budgetUsd - spentUsd) }
 }
 
 export const PROMPT_MIN = 3

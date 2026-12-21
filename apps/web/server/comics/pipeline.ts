@@ -6,7 +6,7 @@ import { comicFixPrompt, comicJsonSchema, comicSchema, comicSystemPrompt, comicU
 import { z } from 'zod'
 import { CHECK_SYSTEM, checkUser, REVIEW_SYSTEM, reviewUser, verdictSchema, type Verdict } from './policy'
 import { draw } from './render'
-import { ModelError, type AskResult, type ModelClient } from './models'
+import { askMaxUsd, ModelError, type AskResult, type ModelClient } from './models'
 import type { ModelKey } from './rules'
 
 export const MAX_FIX_ROUNDS = 2
@@ -14,13 +14,21 @@ export const MAX_FIX_ROUNDS = 2
 const SYSTEM = comicSystemPrompt()
 const COMIC_SCHEMA = JSON.stringify(comicJsonSchema())
 const VERDICT_SCHEMA = JSON.stringify(z.toJSONSchema(verdictSchema, { target: 'draft-7' }))
+const WRITE_MAX_TOKENS = 32_000
+
+/** The most a comic's first write call can cost (its prompt is at most a few kilobytes). */
+export const writeMaxUsd = (model: 'opus' | 'sonnet'): number =>
+  askMaxUsd({ model, system: SYSTEM, user: 'x'.repeat(4096), jsonSchema: COMIC_SCHEMA, maxTokens: WRITE_MAX_TOKENS, effort: 'medium' })
 
 export type Step = 'check' | 'write' | 'fix' | 'review'
 export type Hooks = {
   /** Called after every model call with what it cost (also for a call that failed after billing). */
   spent(step: Step, model: ModelKey, usd: number, result: AskResult | null): Promise<void>
-  /** Called before every paid call: throw to stop (the fund ran out, an admin closed the generator). */
-  mayContinue?(): Promise<void>
+  /**
+   * Called before every paid call with the most it can cost: throw to stop it (the fund can't cover it). Returns the
+   * release, called once the call's real cost has gone through `spent`.
+   */
+  hold?(usd: number): Promise<() => void>
   /** Status changes the visitor can watch. */
   status?(status: 'checking' | 'drawing' | 'reviewing'): Promise<void>
 }
@@ -30,14 +38,17 @@ export type Outcome =
   | { kind: 'done'; spec: Comic; warnings: string[]; rounds: number }
 
 async function call(client: ModelClient, hooks: Hooks, step: Step, model: ModelKey, req: Omit<Parameters<ModelClient['ask']>[0], 'model'>): Promise<AskResult> {
-  await hooks.mayContinue?.()
+  const ask = { ...req, model }
+  const release = await hooks.hold?.(askMaxUsd(ask))
   try {
-    const r = await client.ask({ ...req, model })
+    const r = await client.ask(ask)
     await hooks.spent(step, model, r.usd, r)
     return r
   } catch (e) {
     if (e instanceof ModelError && e.usd > 0) await hooks.spent(step, model, e.usd, null)
     throw e
+  } finally {
+    release?.()
   }
 }
 
@@ -65,7 +76,7 @@ export async function makeComic(opts: { prompt: string; model: 'opus' | 'sonnet'
   }
 
   await hooks.status?.('drawing')
-  const ask = { system: SYSTEM, jsonSchema: COMIC_SCHEMA, maxTokens: 32_000, effort: 'medium' as const }
+  const ask = { system: SYSTEM, jsonSchema: COMIC_SCHEMA, maxTokens: WRITE_MAX_TOKENS, effort: 'medium' as const }
   let result = read((await call(client, hooks, 'write', model, { ...ask, user: comicUserPrompt(prompt) })).json)
   let best: Draft | null = 'spec' in result ? result : null
   let rounds = 0

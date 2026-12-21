@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process'
 import * as os from 'node:os'
 import { z } from 'zod'
 import { env, requireEnv } from '../env'
-import { extractJson, MODEL_IDS, priceOf, type ModelKey, type Usage } from './rules'
+import { extractJson, maxCostUsd, MODEL_IDS, priceOf, type ModelKey, type Usage } from './rules'
 
 export type AskRequest = {
   model: ModelKey
@@ -21,6 +21,14 @@ export type AskRequest = {
   effort: 'low' | 'medium' | 'high'
 }
 export type AskResult = { json: unknown; usage: Usage; usd: number; ms: number }
+
+const JSON_ONLY = '\n\nReply with the JSON object only: no prose, no code fence.'
+const bytes = (s: string): number => Buffer.byteLength(s, 'utf8')
+
+/** The most this request can cost, counting everything any client sends (the schema too). */
+export function askMaxUsd(req: AskRequest): number {
+  return maxCostUsd(req.model, bytes(req.system) + bytes(JSON_ONLY) + bytes(req.user) + bytes(req.jsonSchema), req.maxTokens)
+}
 
 export interface ModelClient {
   readonly name: string
@@ -143,6 +151,8 @@ export function claudeCodeClient(opts: { timeoutMs?: number; bin?: string } = {}
 
 // ---------- the Anthropic API (deployed only) ----------
 
+const RETRY_STATUS = new Set([429, 500, 502, 503, 529])
+
 export function anthropicClient(): ModelClient {
   // Sal's rule: nothing on his machines bills the API. A deploy sets DRYDOCK_COMMIT (Live check on); a laptop doesn't.
   if (!env.DRYDOCK_COMMIT) {
@@ -150,21 +160,40 @@ export function anthropicClient(): ModelClient {
       'COMIC_WRITER=anthropic runs only in a Drydock deploy (DRYDOCK_COMMIT unset). Locally use COMIC_WRITER=claude-code; on Drydock turn on Project → Settings → Live check.',
     )
   }
-  const client = new Anthropic({ apiKey: requireEnv('ANTHROPIC_API_KEY'), maxRetries: 2, timeout: 5 * 60_000 })
+  // Retries are ours, not the SDK's: only an HTTP error is safe to retry, because it comes back before any token is made.
+  const client = new Anthropic({ apiKey: requireEnv('ANTHROPIC_API_KEY'), maxRetries: 0, timeout: 5 * 60_000 })
+  const send = (req: AskRequest) =>
+    // No server-side refusal fallback on purpose: if Claude declines a comic, it shouldn't be retried on another model.
+    client.messages
+      .stream({
+        model: MODEL_IDS[req.model],
+        max_tokens: req.maxTokens,
+        system: [{ type: 'text', text: `${req.system}${JSON_ONLY}`, cache_control: { type: 'ephemeral' } }],
+        messages: [{ role: 'user', content: req.user }],
+        output_config: { effort: req.effort },
+      })
+      .finalMessage()
   return {
     name: 'anthropic',
     async ask(req) {
       const started = Date.now()
-      // No server-side refusal fallback on purpose: if Claude declines a comic, it shouldn't be retried on another model.
-      const message = await client.messages
-        .stream({
-          model: MODEL_IDS[req.model],
-          max_tokens: req.maxTokens,
-          system: [{ type: 'text', text: `${req.system}\n\nReply with the JSON object only: no prose, no code fence.`, cache_control: { type: 'ephemeral' } }],
-          messages: [{ role: 'user', content: req.user }],
-          output_config: { effort: req.effort },
-        })
-        .finalMessage()
+      let message: Anthropic.Message | null = null
+      for (let attempt = 0; !message; attempt++) {
+        try {
+          message = await send(req)
+        } catch (e) {
+          if (e instanceof Anthropic.APIError && typeof e.status === 'number') {
+            if (RETRY_STATUS.has(e.status) && attempt < 2) {
+              await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)))
+              continue
+            }
+            throw new ModelError(`The model service answered ${e.status}.`)
+          }
+          // Lost partway (a dropped connection, a timeout, an error event mid-stream): tokens may have been billed and
+          // we can't see how many, so the fund counts the most this call could have cost.
+          throw new ModelError('We lost the model partway through an answer.', askMaxUsd(req))
+        }
+      }
       const u = message.usage
       const usage: Usage = {
         inputTokens: u.input_tokens,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { addressKey, cleanPrompt, extractJson, fundAllows, priceOf } from './rules'
+import { addressKey, cleanPrompt, extractJson, fundAllows, fundTotals, holdAllows, maxCostUsd, priceOf } from './rules'
 
 describe('priceOf', () => {
   test('prices each token kind at its own rate', () => {
@@ -24,6 +24,43 @@ describe('fundAllows', () => {
     expect(fundAllows({ ...base, spentUsd: 49.7 })).toBe(true)
     expect(fundAllows({ ...base, spentUsd: 49.71 })).toBe(false)
   })
+  test('the write call must fit at its most, with what is held', () => {
+    expect(fundAllows({ ...base, spentUsd: 49, writeMaxUsd: 1 })).toBe(true)
+    expect(fundAllows({ ...base, spentUsd: 49, writeMaxUsd: 1.01 })).toBe(false)
+    expect(fundAllows({ ...base, spentUsd: 49, heldUsd: 0.5, writeMaxUsd: 0.6 })).toBe(false)
+  })
+})
+
+describe('maxCostUsd', () => {
+  test('input at the cache-write rate plus every output token', () => {
+    // opus: (9000 + 1000 framing) x $5/M + 32000 x $20/M
+    expect(maxCostUsd('opus', 9000, 32_000)).toBeCloseTo(0.05 + 0.64)
+    expect(maxCostUsd('sonnet', 0, 1000)).toBeCloseTo(0.0025 + 0.01)
+    expect(maxCostUsd('haiku', 3000, 400)).toBeCloseTo(0.0005 + 0.0002)
+  })
+  test('is never below what the same tokens are billed', () => {
+    const u = { inputTokens: 5000, outputTokens: 32_000, cacheRead: 0, cacheWrite: 0 }
+    for (const m of ['opus', 'sonnet', 'haiku'] as const) expect(maxCostUsd(m, 5000, 32_000)).toBeGreaterThanOrEqual(priceOf(m, u))
+  })
+})
+
+describe('holdAllows', () => {
+  test('spent, held and the new call together stay within the budget', () => {
+    expect(holdAllows({ budgetUsd: 100, spentUsd: 88.64, heldUsd: 0, usd: 11.36 })).toBe(true)
+    expect(holdAllows({ budgetUsd: 100, spentUsd: 88.64, heldUsd: 0.01, usd: 11.36 })).toBe(false)
+    expect(holdAllows({ budgetUsd: 100, spentUsd: 99, heldUsd: 0.5, usd: 0.5 })).toBe(true)
+    expect(holdAllows({ budgetUsd: 0, spentUsd: 0, heldUsd: 0, usd: 0.0001 })).toBe(false)
+  })
+})
+
+describe('fundTotals', () => {
+  test('money spent before the ledger counts as spent', () => {
+    const t = fundTotals({ budgetUsd: 100, spentBeforeUsd: 88.64, ledgerUsd: 0 })
+    expect(t.spentUsd).toBeCloseTo(88.64)
+    expect(t.leftUsd.toFixed(2)).toBe('11.36')
+    expect(fundTotals({ budgetUsd: 100, spentBeforeUsd: 88.64, ledgerUsd: 1.5 }).leftUsd).toBeCloseTo(9.86)
+  })
+  test('never below zero', () => expect(fundTotals({ budgetUsd: 10, spentBeforeUsd: 9, ledgerUsd: 3 }).leftUsd).toBe(0))
 })
 
 describe('cleanPrompt', () => {
