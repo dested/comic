@@ -2,7 +2,7 @@
 // problems and the model fixes them (it sees its own result), then Haiku reads every word of the finished comic.
 // Used by the queue (jobs.ts) and by the seed script; it never touches the database, so both can share it.
 
-import { comicFixPrompt, comicJsonSchema, comicSchema, comicSystemPrompt, comicUserPrompt, type Comic } from '@app/comic'
+import { comicFixPrompt, comicJsonSchema, comicSchema, comicSize, comicSystemPrompt, comicUserPrompt, MAX_AREA, type Comic } from '@app/comic'
 import { z } from 'zod'
 import { CHECK_SYSTEM, checkUser, REVIEW_SYSTEM, reviewUser, verdictSchema, type Verdict } from './policy'
 import { draw } from './render'
@@ -91,6 +91,8 @@ export async function makeComic(opts: { prompt: string; model: 'opus' | 'sonnet'
     if ('spec' in result && (!best || result.warnings.length <= best.warnings.length)) best = result
   }
   if (!best) throw new ModelError('The model never wrote a comic the renderer could read.')
+  const size = comicSize(best.spec)
+  if (size.width * size.height > MAX_AREA) throw new ModelError('The comic came out too long to draw. Try a shorter idea.')
 
   await hooks.status?.('reviewing')
   const v = await verdict(client, hooks, 'review', REVIEW_SYSTEM, reviewUser(prompt, comicSchema.parse(best.spec)))

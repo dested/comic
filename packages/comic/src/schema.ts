@@ -283,9 +283,9 @@ export const rowSchema = z.object({
 export const comicSchema = z.object({
   title: z.string(),
   alt: z.string().optional().describe('The hover text'),
-  width: z.number().optional().describe('Default 740'),
+  width: z.number().positive().max(1200).optional().describe('Default 740'),
   seed: z.string().optional(),
-  rows: z.array(rowSchema).min(1),
+  rows: z.array(rowSchema).min(1).max(60),
 });
 
 export type Comic = z.input<typeof comicSchema>;

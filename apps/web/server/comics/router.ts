@@ -1,4 +1,4 @@
-import { crampedWarnings, EXAMPLE, SKETCHED } from '@app/comic'
+import { comicSize, crampedWarnings, EXAMPLE, SKETCHED } from '@app/comic'
 import { TRPCError } from '@trpc/server'
 import { z } from 'zod'
 import { Prisma } from '../generated/prisma/client'
@@ -6,14 +6,13 @@ import { prisma } from '../prisma'
 import { publicProcedure, router, type Context } from '../trpc'
 import { fund } from './fund'
 import { createComic, generatorState, queuePosition } from './jobs'
-import { comicFont, DrawCache, parseSpec } from './render'
+import { comicFont, parseSpec, pngScale } from './render'
 import { cleanPrompt } from './rules'
 
 export const REPORTS_TO_HIDE = 3
 export const PAGE_SIZE = 24
 const VOTES_PER_HOUR = 120
 
-const sizes = new DrawCache(256)
 const votesByAddress = new Map<string, number[]>()
 
 function voteLimit(ipHash: string): void {
@@ -79,7 +78,7 @@ export const comicsRouter = router({
     const shown = published(row)
     const takenDown = row.status === 'done' && !row.visible
     const spec = shown && row.spec ? parseSpec(row.spec) : null
-    const size = spec ? sizes.get(row.id, () => spec) : null
+    const size = spec ? comicSize(spec) : null
     const voted = shown ? (await prisma.vote.count({ where: { comicId: row.id, voter: ctx.voter } })) > 0 : false
     const status = takenDown ? ('removed' as const) : z.enum(['queued', 'checking', 'drawing', 'reviewing', 'done', 'failed', 'rejected']).catch('failed').parse(row.status)
     return {
@@ -92,6 +91,8 @@ export const comicsRouter = router({
       alt: spec?.alt ?? null,
       width: size?.width ?? null,
       height: size?.height ?? null,
+      /** Whether a 2x PNG fits the server's budget (Ceiling's doesn't). */
+      png2x: spec ? pngScale(spec, 2) === 2 : false,
       // Only a refusal's reason is for the visitor; a failure's details stay in the log.
       reason: row.status === 'rejected' ? row.error : null,
       rounds: row.rounds,

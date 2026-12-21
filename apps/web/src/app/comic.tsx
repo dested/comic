@@ -125,7 +125,7 @@ export function ComicPage() {
       <figure className="mx-auto max-w-[740px]">
         <img
           src={`/c/${c.id}.png`}
-          srcSet={`/c/${c.id}.png 1x, /c/${c.id}.png?scale=2 2x`}
+          srcSet={c.png2x ? `/c/${c.id}.png 1x, /c/${c.id}.png?scale=2 2x` : undefined}
           width={c.width ?? undefined}
           height={c.height ?? undefined}
           alt={c.title ?? 'A comic'}
@@ -139,7 +139,7 @@ export function ComicPage() {
         <Button variant="outline" size="lg" onClick={copy}>
           {copied ? 'Copied' : 'Copy link'}
         </Button>
-        <a href={`/c/${c.id}.png?scale=2`} download={`${c.id}.png`} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+        <a href={c.png2x ? `/c/${c.id}.png?scale=2` : `/c/${c.id}.png`} download={`${c.id}.png`} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
           Download
         </a>
         <Link to="/" className={buttonVariants({ size: 'lg' })}>

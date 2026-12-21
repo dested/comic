@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { expect } from './flow'
 
 /**
- * Waits until every picture on screen has drawn. Thumbnails come from the PNG worker (server/comics/png-pool.ts) and,
+ * Waits until every picture on screen has drawn. Thumbnails come from the image worker (server/comics/image-pool.ts) and,
  * on a cold server, can land after the rest of the page has settled, so a screenshot taken earlier shows empty cards.
  */
 export async function picturesOnScreen(page: Page): Promise<void> {

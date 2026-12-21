@@ -1,7 +1,7 @@
 // Server-side drawing: the font loaded once, SVG for any spec, PNG through resvg, and a small cache so a popular
 // comic is drawn once.
 
-import { comicSchema, downscale, encodePng, lettering, renderComic, rowBoxes, type Comic, type Lettering, type Rendered } from '@app/comic'
+import { comicSchema, comicSize, downscale, encodePng, MAX_AREA, lettering, renderComic, rowBoxes, type Comic, type Lettering, type Rendered } from '@app/comic'
 import { Resvg } from '@resvg/resvg-js'
 import { existsSync, readFileSync } from 'node:fs'
 import * as path from 'node:path'
@@ -78,44 +78,20 @@ export function cardPng(spec: Comic, only?: number): Buffer {
   return encodePng(W, H, out)
 }
 
-type Entry = { svg: string; width: number; height: number }
-
-/** A tiny LRU of drawn comics, keyed by id. */
-export class DrawCache {
-  private map = new Map<string, Entry>()
-  constructor(private readonly max = 64) {}
-
-  get(key: string, make: () => Comic): Entry {
-    const hit = this.map.get(key)
-    if (hit) {
-      this.map.delete(key)
-      this.map.set(key, hit)
-      return hit
-    }
-    const r = draw(make())
-    const entry: Entry = { svg: r.svg, width: r.width, height: r.height }
-    this.map.set(key, entry)
-    while (this.map.size > this.max) {
-      const oldest = this.map.keys().next().value
-      if (oldest === undefined) break
-      this.map.delete(oldest)
-    }
-    return entry
-  }
-
-}
-
-/** A picture for the PNG worker to draw (png-pool.ts): the spec crosses the thread as plain data and is parsed again. */
-export const pngJobSchema = z.discriminatedUnion('kind', [
+/** A picture for the image worker to draw (image-pool.ts): the spec crosses the thread as plain data and is parsed again. */
+export const imageJobSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('svg'), spec: z.unknown() }),
   z.object({ kind: z.literal('thumb'), spec: z.unknown(), from: z.number().int().min(0).optional() }),
   z.object({ kind: z.literal('card'), spec: z.unknown(), only: z.number().int().min(0).optional() }),
   z.object({ kind: z.literal('png'), spec: z.unknown(), scale: z.number().min(1).max(2) }),
 ])
-export type PngJob = z.infer<typeof pngJobSchema>
+export type ImageJob = z.infer<typeof imageJobSchema>
 
-export function runPngJob(job: PngJob): Buffer {
+export function runImageJob(job: ImageJob): Buffer {
   const spec = parseSpec(job.spec)
   switch (job.kind) {
+    case 'svg':
+      return Buffer.from(draw(spec).svg, 'utf8')
     case 'thumb':
       return thumbPng(spec, job.from ?? 0)
     case 'card':
@@ -128,3 +104,10 @@ export function runPngJob(job: PngJob): Buffer {
 }
 
 export const parseSpec = (value: unknown): Comic => comicSchema.parse(value)
+
+/** The scale a full PNG is drawn at: 2 only when it stays within MAX_AREA, and null when even 1x doesn't. */
+export function pngScale(spec: Comic, asked: number): 1 | 2 | null {
+  const { width, height } = comicSize(spec)
+  if (asked >= 2 && width * height * 4 <= MAX_AREA) return 2
+  return width * height <= MAX_AREA ? 1 : null
+}

@@ -152,7 +152,7 @@ async function createServer() {
       databaseUrl: env.DATABASE_URL,
       routes: ['/', '/dashboard', '/healthz', '/api/trpc'],
     })
-    warmPictures().catch((e: unknown) => log.warn(`[png] warm-up failed: ${formatError(e)}`))
+    warmPictures().catch((e: unknown) => log.warn(`[image] warm-up failed: ${formatError(e)}`))
   })
 }
 

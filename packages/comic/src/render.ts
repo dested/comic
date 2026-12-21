@@ -66,6 +66,19 @@ export function rowBoxes(comic: Comic): { y: number; h: number }[] {
   });
 }
 
+/**
+ * The biggest comic, in pixels at 1x, that the server will turn into a PNG: rasterizing past this ran a small box out
+ * of memory (Ceiling, the longest so far, is 5.6M at 1x; its 2x was 22M and crashed the server).
+ */
+export const MAX_AREA = 8_000_000;
+
+/** The size renderComic would draw the comic at, without drawing it. */
+export function comicSize(input: Comic): { width: number; height: number } {
+  const comic = comicSchema.parse(input);
+  const last = rowBoxes(comic).at(-1);
+  return { width: comic.width ?? COMIC_WIDTH, height: Math.round(last ? last.y + last.h + MARGIN : 2 * MARGIN - GUTTER) };
+}
+
 /** `rows`: draw only these rows (by index, stacked), with the same hand-wobble they have in the whole comic. */
 export function renderComic(input: Comic, font: Lettering, opts: { background?: string; rows?: readonly number[] } = {}): Rendered {
   const comic: ComicParsed = comicSchema.parse(input);
@@ -88,6 +101,9 @@ export function renderComic(input: Comic, font: Lettering, opts: { background?: 
     y += row.h + GUTTER;
   });
   const height = Math.round(y - GUTTER + MARGIN);
+  if (!opts.rows && width * height > MAX_AREA) {
+    warnings.push(`the comic is ${width}x${height}px, too big to draw; use fewer or shorter rows (at most ${MAX_AREA / 1_000_000} million px)`);
+  }
   const bg = opts.background ?? '#fff';
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +

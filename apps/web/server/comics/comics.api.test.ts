@@ -238,6 +238,13 @@ describe('comics.get', () => {
     expect(await (await asAnon()).api.comics.get({ id: 'nothere1' })).toBeNull()
   })
 
+  test('offers a 2x picture only when it fits the drawing budget', async () => {
+    const { api } = await asAnon()
+    // Ceiling is 740x7550: its 2x PNG ran the server out of memory, so the page asks for 1x only.
+    expect((await api.comics.get({ id: 'ceiling' }))?.png2x).toBe(false)
+    expect((await api.comics.get({ id: 'standup' }))?.png2x).toBe(true)
+  })
+
   test('shows the prompt while drawing, then the title, size, hover text and timing', async () => {
     const { api } = await asAnon()
     const { id } = await api.comics.create({ prompt: 'standup goes long', model: 'sonnet' })
