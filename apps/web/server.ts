@@ -8,7 +8,7 @@ import { isAssetPath } from './server/asset-path'
 import { env } from './server/env'
 import { healthz } from './server/health'
 import { formatError, log, requestLogger, startupBanner } from './server/logger'
-import { mountComicImages } from './server/comics/images'
+import { mountComicImages, warmPictures } from './server/comics/images'
 import { resumeQueue } from './server/comics/jobs'
 import { pageMeta, withMeta } from './server/comics/meta'
 import { loadHouseComics } from './server/comics/seeds'
@@ -152,6 +152,7 @@ async function createServer() {
       databaseUrl: env.DATABASE_URL,
       routes: ['/', '/dashboard', '/healthz', '/api/trpc'],
     })
+    warmPictures().catch((e: unknown) => log.warn(`[png] warm-up failed: ${formatError(e)}`))
   })
 }
 

@@ -1,4 +1,5 @@
 import { expect, test } from './flow'
+import { picturesOnScreen } from './pictures'
 
 test.describe('fresh gallery', () => {
   test.use({ emptyDatabase: true })
@@ -11,6 +12,7 @@ test.describe('fresh gallery', () => {
     const cards = page.locator('article')
     await expect(cards).toHaveCount(15)
     await expect(page.getByRole('link', { name: 'Hot' })).toHaveAttribute('aria-current', 'page')
+    await picturesOnScreen(page)
     await expect(page).toHaveScreenshot('gallery.png')
     await page.getByRole('link', { name: 'New' }).click()
     await expect(page).toHaveURL(/\/gallery\?sort=new$/)

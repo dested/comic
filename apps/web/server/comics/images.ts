@@ -9,10 +9,11 @@ import ceiling from '@app/comic/story/ceiling'
 import { demo, DEMOS, type Comic, type DemoName } from '@app/comic'
 import type { Express, Response } from 'express'
 import { prisma } from '../prisma'
-import { cardPng, comicFont, DrawCache, parseSpec, thumbPng } from './render'
+import { log } from '../logger'
+import { png } from './png-pool'
+import { comicFont, DrawCache, parseSpec } from './render'
 
 const cache = new DrawCache(64)
-const small = new Map<string, Buffer>()
 const demos = new Map<DemoName, string>()
 
 function send(res: Response, kind: 'svg' | 'png', body: string | Buffer): void {
@@ -33,26 +34,29 @@ async function published(id: string): Promise<Comic | null> {
   return row && row.status === 'done' && row.visible && row.spec ? parseSpec(row.spec) : null
 }
 
-function remember(key: string, make: () => Buffer): Buffer {
-  const hit = small.get(key)
-  if (hit) return hit
-  const png = make()
-  small.set(key, png)
-  if (small.size > 400) {
-    const oldest = small.keys().next().value
-    if (oldest !== undefined) small.delete(oldest)
-  }
-  return png
+/** Gallery thumbs for the comics people see first, drawn after boot at low priority so the first visitors don't wait. */
+export async function warmPictures(): Promise<void> {
+  const rows = await prisma.comic.findMany({
+    where: { status: 'done', visible: true },
+    orderBy: [{ featured: 'desc' }, { votes: 'desc' }, { createdAt: 'desc' }],
+    take: 24,
+    select: { id: true, spec: true },
+  })
+  const jobs = rows.flatMap((r) => (r.spec ? [png(`${r.id}/thumb.png`, { kind: 'thumb', spec: r.spec, from: r.id === 'ceiling' ? CEILING_CARD_ROW : undefined }, 'low')] : []))
+  const results = await Promise.allSettled(jobs)
+  const failed = results.filter((r) => r.status === 'rejected').length
+  if (failed) log.warn(`[png] warm-up: ${failed} of ${jobs.length} thumbs failed`)
 }
 
 export function mountComicImages(app: Express): void {
-  app.get('/ceiling-card.png', (_req, res) => send(res, 'png', remember('ceiling/card', () => cardPng(ceiling, CEILING_CARD_ROW))))
+  app.get('/ceiling-card.png', async (_req, res) => send(res, 'png', await png('ceiling/card.png', { kind: 'card', spec: ceiling, only: CEILING_CARD_ROW })))
 
-  app.get('/ceiling.:ext', (req, res) => {
+  app.get('/ceiling.:ext', async (req, res) => {
     const ext = req.params.ext
     if (ext !== 'svg' && ext !== 'png') return void res.status(404).end()
     if (ext === 'svg') return send(res, 'svg', cache.get('ceiling', () => ceiling).svg)
-    send(res, 'png', cache.png('ceiling', () => ceiling, scaleOf(req.query.scale)))
+    const scale = scaleOf(req.query.scale)
+    send(res, 'png', await png(`ceiling@${scale}`, { kind: 'png', spec: ceiling, scale }))
   })
 
   app.get('/demo/:file', (req, res) => {
@@ -72,7 +76,7 @@ export function mountComicImages(app: Express): void {
     const spec = await published(id)
     if (!spec) return void res.status(404).end()
     const only = id === 'ceiling' ? CEILING_CARD_ROW : undefined
-    send(res, 'png', remember(`${id}/${file}`, () => (file === 'card.png' ? cardPng(spec, only) : thumbPng(spec, only))))
+    send(res, 'png', await png(`${id}/${file}`, file === 'card.png' ? { kind: 'card', spec, only } : { kind: 'thumb', spec, from: only }))
   })
 
   app.get('/c/:file', async (req, res, next) => {
@@ -83,7 +87,8 @@ export function mountComicImages(app: Express): void {
     const spec = await published(id)
     if (!spec) return void res.status(404).end()
     if (ext === 'svg') return send(res, 'svg', cache.get(id, () => spec).svg)
-    send(res, 'png', cache.png(id, () => spec, scaleOf(req.query.scale)))
+    const scale = scaleOf(req.query.scale)
+    send(res, 'png', await png(`${id}@${scale}`, { kind: 'png', spec, scale }))
   })
 }
 

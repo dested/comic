@@ -5,6 +5,7 @@ import { comicSchema, downscale, encodePng, lettering, renderComic, rowBoxes, ty
 import { Resvg } from '@resvg/resvg-js'
 import { existsSync, readFileSync } from 'node:fs'
 import * as path from 'node:path'
+import { z } from 'zod'
 
 let font: Lettering | undefined
 
@@ -77,7 +78,7 @@ export function cardPng(spec: Comic, only?: number): Buffer {
   return encodePng(W, H, out)
 }
 
-type Entry = { svg: string; width: number; height: number; png: Map<number, Buffer> }
+type Entry = { svg: string; width: number; height: number }
 
 /** A tiny LRU of drawn comics, keyed by id. */
 export class DrawCache {
@@ -92,7 +93,7 @@ export class DrawCache {
       return hit
     }
     const r = draw(make())
-    const entry: Entry = { svg: r.svg, width: r.width, height: r.height, png: new Map() }
+    const entry: Entry = { svg: r.svg, width: r.width, height: r.height }
     this.map.set(key, entry)
     while (this.map.size > this.max) {
       const oldest = this.map.keys().next().value
@@ -102,13 +103,27 @@ export class DrawCache {
     return entry
   }
 
-  png(key: string, make: () => Comic, scale: number): Buffer {
-    const e = this.get(key, make)
-    const cached = e.png.get(scale)
-    if (cached) return cached
-    const png = toPng(e.svg, e.width, scale)
-    e.png.set(scale, png)
-    return png
+}
+
+/** A picture for the PNG worker to draw (png-pool.ts): the spec crosses the thread as plain data and is parsed again. */
+export const pngJobSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('thumb'), spec: z.unknown(), from: z.number().int().min(0).optional() }),
+  z.object({ kind: z.literal('card'), spec: z.unknown(), only: z.number().int().min(0).optional() }),
+  z.object({ kind: z.literal('png'), spec: z.unknown(), scale: z.number().min(1).max(2) }),
+])
+export type PngJob = z.infer<typeof pngJobSchema>
+
+export function runPngJob(job: PngJob): Buffer {
+  const spec = parseSpec(job.spec)
+  switch (job.kind) {
+    case 'thumb':
+      return thumbPng(spec, job.from ?? 0)
+    case 'card':
+      return cardPng(spec, job.only)
+    case 'png': {
+      const r = draw(spec)
+      return toPng(r.svg, r.width, job.scale)
+    }
   }
 }
 

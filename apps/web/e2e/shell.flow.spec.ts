@@ -1,4 +1,5 @@
 import { expect, test } from './flow'
+import { picturesOnScreen } from './pictures'
 
 test.describe('fresh site', () => {
   // An empty database holds only the house comics, so what's hot and what's left in the fund are the same every run.
@@ -15,6 +16,7 @@ test.describe('fresh site', () => {
     await expect(cards).toHaveCount(4)
     const first = cards.first().locator('img')
     await expect.poll(() => first.evaluate((el) => (el instanceof HTMLImageElement ? el.naturalWidth : 0))).toBe(740)
+    await picturesOnScreen(page)
     await expect(page).toHaveScreenshot('home.png')
   })
 
