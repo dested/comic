@@ -2,6 +2,8 @@
 
 > Terse, newest-first log: what was asked → what was done. One entry per finished task.
 
+## 2026-12-21 — Hard spend cap (every call holds its worst-case cost before it's sent); fund set to $100 with $88.64 shown spent, $11.36 left; API key live, first real comic drawn on the live site
+
 ## 2026-12-17 — Public comic site live at https://comic.dested.com: prompt-first landing, gallery + votes, how it works, $50 capped fund + /admin, Haiku prompt check and comic review, 14 Opus seed comics; generator waits on the API key
 
 ## 2026-12-17 — Explainer page: how the comic engine draws (plans/artifacts/how-the-engine-draws.html)
